@@ -62,7 +62,8 @@ export async function callUserAI(
       headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
       body: JSON.stringify({
         model: "mistral-large-latest",
-        max_tokens: maxTokens,
+        // mistral-large-latest now reasons before answering: leave room for it.
+        max_tokens: maxTokens * 4,
         messages: [{ role: "system", content: system }, ...messages],
       }),
     });
@@ -70,8 +71,7 @@ export async function callUserAI(
       console.error("Mistral error", r.status, await r.text());
       return { error: "ai_error", status: 502 };
     }
-    const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    return { text: (d.choices?.[0]?.message?.content ?? "").trim() };
+    return { text: readChatCompletionText(await r.json()) };
   }
 
   if (settings?.ai_provider === "openai") {
@@ -88,8 +88,7 @@ export async function callUserAI(
       console.error("OpenAI error", r.status, await r.text());
       return { error: "ai_error", status: 502 };
     }
-    const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    return { text: (d.choices?.[0]?.message?.content ?? "").trim() };
+    return { text: readChatCompletionText(await r.json()) };
   }
 
   const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -114,4 +113,24 @@ export async function callUserAI(
         .join("\n")
         .trim() ?? "",
   };
+}
+
+/**
+ * Reads the answer of an OpenAI-compatible chat completion.
+ * `content` is usually a string, but reasoning models return a list of chunks:
+ * mistral-large-latest now answers [{ type: "thinking", … }, { type: "text", text: "…" }].
+ * Only the text chunks are kept, never the model's reasoning.
+ */
+export function readChatCompletionText(data: unknown): string {
+  const content = (data as { choices?: Array<{ message?: { content?: unknown } }> } | null)
+    ?.choices?.[0]?.message?.content;
+  if (typeof content === "string") return content.trim();
+  if (!Array.isArray(content)) return "";
+  return content
+    .map((chunk) => {
+      const c = chunk as { type?: unknown; text?: unknown } | null;
+      return c?.type === "text" && typeof c.text === "string" ? c.text : "";
+    })
+    .join("")
+    .trim();
 }
