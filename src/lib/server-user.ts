@@ -46,7 +46,7 @@ export async function getUserContext(
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-/** Calls the user's own Claude, ChatGPT or Mistral key. */
+/** Calls the user's own Claude, ChatGPT, Mistral or DeepSeek key. */
 export async function callUserAI(
   settings: UserSettings | null,
   system: string,
@@ -55,6 +55,27 @@ export async function callUserAI(
 ): Promise<{ text: string } | { error: string; status: number }> {
   const aiKey = settings?.ai_key?.trim();
   if (!aiKey) return { error: "no_ai_key", status: 400 };
+
+  if (settings?.ai_provider === "deepseek") {
+    // DeepSeek speaks the OpenAI chat completions format.
+    const r = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "deepseek-flash",
+        // Thinking is on by default and counts in max_tokens: leave room for it.
+        max_tokens: maxTokens * 4,
+        messages: [{ role: "system", content: system }, ...messages],
+      }),
+    });
+    if (!r.ok) {
+      console.error("DeepSeek error", r.status, await r.text());
+      return { error: "ai_error", status: 502 };
+    }
+    const d = (await r.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
+    const content = d.choices?.[0]?.message?.content;
+    return { text: typeof content === "string" ? content.trim() : "" };
+  }
 
   if (settings?.ai_provider === "mistral") {
     const r = await fetch("https://api.mistral.ai/v1/chat/completions", {
