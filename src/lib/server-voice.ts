@@ -147,15 +147,50 @@ function audio(body: ArrayBuffer, contentType: string) {
   });
 }
 
-export async function synthesize(voice: ActiveVoice, text: string): Promise<Response> {
+/** Peek only the first chunk to retain empty-audio errors without buffering the file. */
+async function streamAudio(upstream: Response, sampleRate: number, text: string): Promise<Response> {
+  if (!upstream.body) return new Response("upstream_error", { status: 502 });
+  const reader = upstream.body.getReader();
+  let first = await reader.read();
+  while (!first.done && first.value.length === 0) first = await reader.read();
+  if (first.done) {
+    reader.releaseLock();
+    return text.length > GRADIUM_FREE_PLAN_CHARS && sampleRate === 48000
+      ? new Response("voice_text_too_long", { status: 400 })
+      : new Response("upstream_error", { status: 502 });
+  }
+  const initial = first.value;
+  let sentInitial = false;
+  return new Response(new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        if (!sentInitial) { sentInitial = true; controller.enqueue(initial); return; }
+        const { done, value } = await reader.read();
+        if (done) { reader.releaseLock(); controller.close(); }
+        else controller.enqueue(value);
+      } catch (error) { controller.error(error); }
+    },
+    async cancel(reason) { await reader.cancel(reason); reader.releaseLock(); },
+  }), {
+    headers: {
+      "content-type": "audio/pcm",
+      "x-audio-sample-rate": String(sampleRate),
+      "cache-control": "no-store, no-transform",
+      "x-accel-buffering": "no",
+    },
+  });
+}
+
+export async function synthesize(voice: ActiveVoice, text: string, stream = false, signal?: AbortSignal): Promise<Response> {
   if (voice.provider === "gradium") {
     const upstream = await fetch(`${GRADIUM_API}/speech/tts`, {
       method: "POST",
+      ...(signal ? { signal } : {}),
       headers: { "x-api-key": voice.key, "content-type": "application/json" },
       body: JSON.stringify({
         text,
         voice_id: voice.voiceId,
-        output_format: "wav",
+        output_format: stream ? "pcm" : "wav",
         only_audio: true,
       }),
     });
@@ -163,6 +198,7 @@ export async function synthesize(voice: ActiveVoice, text: string): Promise<Resp
       console.error("Gradium TTS error", upstream.status, await upstream.text());
       return new Response("upstream_error", { status: 502 });
     }
+    if (stream) return streamAudio(upstream, 48000, text);
     const wav = finalizeWav(await upstream.arrayBuffer());
     if (!wav) {
       console.error("Gradium TTS returned no audio", { chars: text.length });
@@ -174,13 +210,14 @@ export async function synthesize(voice: ActiveVoice, text: string): Promise<Resp
   }
 
   const upstream = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice.voiceId)}?output_format=mp3_44100_128`,
+    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice.voiceId)}${stream ? "/stream?output_format=pcm_24000" : "?output_format=mp3_44100_128"}`,
     {
       method: "POST",
+      ...(signal ? { signal } : {}),
       headers: {
         "xi-api-key": voice.key,
         "content-type": "application/json",
-        accept: "audio/mpeg",
+        accept: stream ? "audio/pcm" : "audio/mpeg",
       },
       body: JSON.stringify({
         text,
@@ -198,5 +235,6 @@ export async function synthesize(voice: ActiveVoice, text: string): Promise<Resp
     console.error("ElevenLabs TTS error", upstream.status, await upstream.text());
     return new Response("upstream_error", { status: 502 });
   }
+  if (stream) return streamAudio(upstream, 24000, text);
   return audio(await upstream.arrayBuffer(), "audio/mpeg");
 }

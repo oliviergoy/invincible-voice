@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getExtraKnowledge } from "@/lib/knowledge-store";
 import { authFetch, ERROR_HINTS, ttsErrorMessage } from "@/lib/auth-fetch";
 import FullscreenReader from "@/components/FullscreenReader";
+import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
 
 export const Route = createFileRoute("/dire")({
   staticData: { sitemap: true },
@@ -107,7 +108,7 @@ function DirePage() {
   const [error, setError] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState<{ text: string; rotated: boolean } | null>(null);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<VoicePlayer | null>(null);
   const playingIdRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -134,8 +135,7 @@ function DirePage() {
 
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = "";
+      audioRef.current.stop();
       audioRef.current = null;
     }
     if (playingIdRef.current) {
@@ -219,50 +219,37 @@ function DirePage() {
     cancelEdit(id);
   };
 
+  useEffect(() => () => {
+    audioRef.current?.stop();
+    audioRef.current = null;
+    playingIdRef.current = null;
+  }, []);
+
   const playTTS = useCallback(
     async (item: Item) => {
       if (!voice) return;
-      if (playingIdRef.current === item.id) {
-        stopAudio();
-        return;
-      }
+      if (playingIdRef.current === item.id) { stopAudio(); return; }
       stopAudio();
+      playingIdRef.current = item.id;
       setTtsState((s) => ({ ...s, [item.id]: "loading" }));
+      let player: VoicePlayer | undefined;
       try {
-        const res = await authFetch("/api/tts", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ text: item.sentence, voice_id: voice.id }),
-        });
-        if (!res.ok) throw new Error(await res.text());
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audioRef.current = audio;
-        playingIdRef.current = item.id;
-        setTtsState((s) => ({ ...s, [item.id]: "playing" }));
-        audio.onended = () => {
-          URL.revokeObjectURL(url);
-          if (playingIdRef.current === item.id) {
-            playingIdRef.current = null;
-            audioRef.current = null;
-            setTtsState((s) => ({ ...s, [item.id]: "idle" }));
+        player = createVoicePlayer();
+        audioRef.current = player;
+        await player.play(item.sentence, () => {
+          if (audioRef.current === player && playingIdRef.current === item.id) {
+            setTtsState((s) => ({ ...s, [item.id]: "playing" }));
           }
-        };
-        audio.onerror = () => {
-          URL.revokeObjectURL(url);
+        });
+      } catch (err) {
+        if (playingIdRef.current !== item.id || (player && audioRef.current !== player)) return;
+        setError(ttsErrorMessage(err, t.errorTTS, lang));
+      } finally {
+        if (playingIdRef.current === item.id && (!player || audioRef.current === player)) {
           playingIdRef.current = null;
           audioRef.current = null;
           setTtsState((s) => ({ ...s, [item.id]: "idle" }));
-        };
-        await audio.play();
-      } catch (err) {
-        if (playingIdRef.current === item.id) {
-          playingIdRef.current = null;
-          audioRef.current = null;
         }
-        setTtsState((s) => ({ ...s, [item.id]: "idle" }));
-        setError(ttsErrorMessage(err, t.errorTTS, lang));
       }
     },
     [voice, stopAudio, t, lang],
@@ -376,11 +363,10 @@ function DirePage() {
                       <button
                         type="button"
                         onClick={() => void playTTS(last)}
-                        disabled={lastState === "loading"}
                         className={`btn btn-primary min-h-[68px] px-8 text-[22px] ${lastState === "playing" ? "pulse-gold" : ""}`}
                       >
                         {lastState === "loading" ? (
-                          <><span className="spinner" /> {t.synth}</>
+                          <><span className="spinner" /> {t.stop}</>
                         ) : lastState === "playing" ? (
                           t.stop
                         ) : (

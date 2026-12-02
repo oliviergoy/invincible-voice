@@ -13,17 +13,18 @@ export const Route = createFileRoute("/api/tts")({
         const voice = activeVoice(ctx.settings);
         if (!voice) return new Response("no_voice", { status: 400 });
 
-        let body: { text?: string };
+        let body: { text?: unknown; stream?: unknown };
         try {
           body = await request.json();
         } catch {
           return new Response("bad_request", { status: 400 });
         }
 
-        const text = (body.text ?? "").trim();
+        if (!body || typeof body.text !== "string") return new Response("bad_request", { status: 400 });
+        const text = body.text.trim();
         if (!text) return new Response("missing_params", { status: 400 });
 
-        const res = await synthesize(voice, text);
+        const res = await synthesize(voice, text, body.stream === true, request.signal);
         console.log("TTS", {
           user: ctx.userId,
           provider: voice.provider,

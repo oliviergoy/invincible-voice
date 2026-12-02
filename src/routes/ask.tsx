@@ -5,6 +5,7 @@ import { getExtraKnowledge } from "@/lib/knowledge-store";
 import { authFetch, ERROR_HINTS, ttsErrorMessage } from "@/lib/auth-fetch";
 import { recordWav } from "@/lib/record-wav";
 import FullscreenReader from "@/components/FullscreenReader";
+import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
 
 export const Route = createFileRoute("/ask")({
   staticData: { sitemap: true },
@@ -112,7 +113,7 @@ function Index() {
 
   // TTS state per message
   const [ttsState, setTtsState] = useState<Record<string, "idle" | "loading" | "playing">>({});
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<VoicePlayer | null>(null);
   const playingIdRef = useRef<string | null>(null);
 
   // Edit state per message
@@ -153,8 +154,7 @@ function Index() {
 
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = "";
+      audioRef.current.stop();
       audioRef.current = null;
     }
     if (playingIdRef.current) {
@@ -249,57 +249,37 @@ function Index() {
     }
   };
 
+  useEffect(() => () => {
+    audioRef.current?.stop();
+    audioRef.current = null;
+    playingIdRef.current = null;
+  }, []);
+
   const playTTS = useCallback(
     async (msg: Message) => {
       if (!voice) return;
-      if (playingIdRef.current === msg.id) {
-        stopAudio();
-        return;
-      }
+      if (playingIdRef.current === msg.id) { stopAudio(); return; }
       stopAudio();
+      playingIdRef.current = msg.id;
       setTtsState((s) => ({ ...s, [msg.id]: "loading" }));
+      let player: VoicePlayer | undefined;
       try {
-        const res = await authFetch("/api/tts", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ text: msg.content, voice_id: voice.id }),
-        });
-        if (!res.ok) throw new Error(await res.text());
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audioRef.current = audio;
-        playingIdRef.current = msg.id;
-        setTtsState((s) => ({ ...s, [msg.id]: "playing" }));
-        audio.onended = () => {
-          URL.revokeObjectURL(url);
-          if (playingIdRef.current === msg.id) {
-            playingIdRef.current = null;
-            audioRef.current = null;
-            setTtsState((s) => ({ ...s, [msg.id]: "idle" }));
+        player = createVoicePlayer();
+        audioRef.current = player;
+        await player.play(msg.content, () => {
+          if (audioRef.current === player && playingIdRef.current === msg.id) {
+            setTtsState((s) => ({ ...s, [msg.id]: "playing" }));
           }
-        };
-        audio.onerror = () => {
-          URL.revokeObjectURL(url);
+        });
+      } catch (err) {
+        if (playingIdRef.current !== msg.id || (player && audioRef.current !== player)) return;
+        setMessages((cur) => [...cur, { id: genId(), role: "assistant", content: ttsErrorMessage(err, t.errorTTS, lang) }]);
+      } finally {
+        if (playingIdRef.current === msg.id && (!player || audioRef.current === player)) {
           playingIdRef.current = null;
           audioRef.current = null;
           setTtsState((s) => ({ ...s, [msg.id]: "idle" }));
-        };
-        await audio.play();
-      } catch (err) {
-        if (playingIdRef.current === msg.id) {
-          playingIdRef.current = null;
-          audioRef.current = null;
         }
-        setTtsState((s) => ({ ...s, [msg.id]: "idle" }));
-        setMessages((cur) => [
-          ...cur,
-          {
-            id: genId(),
-            role: "assistant",
-            content: ttsErrorMessage(err, t.errorTTS, lang),
-          },
-        ]);
       }
     },
     [voice, stopAudio, t, lang],
@@ -529,11 +509,10 @@ function MessageBubble({
               <button
                 type="button"
                 onClick={onPlay}
-                disabled={ttsState === "loading"}
                 className={`btn btn-primary ${ttsState === "playing" ? "pulse-gold" : ""}`}
               >
                 {ttsState === "loading" ? (
-                  <><span className="spinner" /> {t.synth}</>
+                  <><span className="spinner" /> {t.stop}</>
                 ) : ttsState === "playing" ? (
                   t.stop
                 ) : (
