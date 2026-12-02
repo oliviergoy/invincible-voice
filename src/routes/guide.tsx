@@ -13,7 +13,7 @@ export const Route = createFileRoute("/guide")({
       {
         name: "description",
         content:
-          "Apprenez à connecter Claude, ChatGPT ou Mistral, poser une question, préparer une phrase, utiliser votre voix et afficher un texte en plein écran avec Invincible Voice.",
+          "Apprenez à connecter Claude, ChatGPT, Mistral ou Gemini, poser une question, préparer une phrase, utiliser votre voix et afficher un texte en plein écran avec Invincible Voice.",
       },
       { property: "og:title", content: "Invincible Voice — Guide d'utilisation" },
       {
@@ -287,11 +287,12 @@ function GuidePage() {
               </p>
             </div>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Claude (Anthropic)", "Créez votre clé sur console.anthropic.com, rubrique API Keys."],
               ["ChatGPT (OpenAI)", "Créez votre clé sur platform.openai.com, rubrique API keys."],
               ["Le Chat (Mistral)", "Créez votre clé sur console.mistral.ai, rubrique API Keys."],
+              ["Gemini (Google)", "Créez votre clé sur aistudio.google.com/apikey, rubrique API keys."],
             ].map(([title, text]) => (
               <div key={title} className="rounded-2xl p-5" style={{ background: "var(--white)" }}>
                 <h3 className="font-display text-[21px]">{title}</h3>

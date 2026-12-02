@@ -203,6 +203,7 @@ export function ProfileSettings() {
             <option value="anthropic">Claude (Anthropic)</option>
             <option value="openai">ChatGPT (OpenAI)</option>
             <option value="mistral">Le Chat (Mistral)</option>
+            <option value="gemini">Gemini (Google)</option>
           </select>
         </Field>
         <Field label="Ma clé"
@@ -210,6 +211,8 @@ export function ProfileSettings() {
             ? "À créer sur platform.openai.com, rubrique API keys (commence par sk-)."
             : form.ai_provider === "mistral"
             ? "À créer sur console.mistral.ai, rubrique API Keys."
+            : form.ai_provider === "gemini"
+            ? "À créer sur aistudio.google.com/apikey, rubrique API keys."
             : "À créer sur console.anthropic.com, rubrique API Keys (commence par sk-ant-)."}>
           <input type="password" autoComplete="off" className={inputClass} value={aiKey}
             placeholder={hasAiKey ? "•••••••• enregistrée, tapez pour remplacer" : "Collez votre clé"}

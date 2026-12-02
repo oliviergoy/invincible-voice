@@ -46,7 +46,7 @@ export async function getUserContext(
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-/** Calls the user's own Claude, ChatGPT or Mistral key. */
+/** Calls the user's own Claude, ChatGPT, Mistral or Gemini key. */
 export async function callUserAI(
   settings: UserSettings | null,
   system: string,
@@ -68,6 +68,30 @@ export async function callUserAI(
     });
     if (!r.ok) {
       console.error("Mistral error", r.status, await r.text());
+      return { error: "ai_error", status: 502 };
+    }
+    const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    return { text: (d.choices?.[0]?.message?.content ?? "").trim() };
+  }
+
+  if (settings?.ai_provider === "gemini") {
+    // Google AI Studio exposes an OpenAI-compatible endpoint; its free tier needs no card.
+    // No reasoning_effort: flash-lite does not think by default, and thinking tokens would
+    // eat into max_tokens (the 100-200 budgets of /api/expand got truncated answers).
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      {
+        method: "POST",
+        headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          model: "gemini-3.5-flash-lite",
+          max_tokens: maxTokens,
+          messages: [{ role: "system", content: system }, ...messages],
+        }),
+      },
+    );
+    if (!r.ok) {
+      console.error("Gemini error", r.status, await r.text());
       return { error: "ai_error", status: 502 };
     }
     const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
