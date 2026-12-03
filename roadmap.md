@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Clarifier dans les paramètres et le guide les clés API Mistral, ChatGPT et Claude, la facturation et le dépannage
+
 - [x] Diffuser progressivement les voix Kyutai et ElevenLabs dans les deux modes, avec arrêt immédiat
 
 - [x] Clés ANTHROPIC/ELEVENLABS globales — remplacées par les clés personnelles de chaque compte

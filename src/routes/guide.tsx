@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppHeader } from "@/components/Brand";
+import { AiApiGuide } from "@/components/AiApiHelp";
 import askScreenshot from "@/assets/guide/demandez-moi.png";
 import direScreenshot from "@/assets/guide/dire.png";
 import fullscreenScreenshot from "@/assets/guide/plein-ecran-retourne.png";
@@ -287,30 +288,7 @@ function GuidePage() {
               </p>
             </div>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {[
-              ["Claude (Anthropic)", "Créez votre clé sur console.anthropic.com, rubrique API Keys."],
-              ["ChatGPT (OpenAI)", "Créez votre clé sur platform.openai.com, rubrique API keys."],
-              ["Le Chat (Mistral)", "Créez votre clé sur console.mistral.ai, rubrique API Keys."],
-            ].map(([title, text]) => (
-              <div key={title} className="rounded-2xl p-5" style={{ background: "var(--white)" }}>
-                <h3 className="font-display text-[21px]">{title}</h3>
-                <p className="mt-2 text-[16px] leading-relaxed" style={{ color: "var(--muted)" }}>{text}</p>
-              </div>
-            ))}
-          </div>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            {[
-              "Ouvrez Paramètres, puis la partie 02 Mon IA.",
-              "Choisissez votre service et collez votre clé dans Ma clé.",
-              "Cliquez sur Enregistrer : vous pouvez ensuite utiliser Demandez-moi et Je veux te dire.",
-            ].map((tip, index) => (
-              <li key={tip} className="flex items-start gap-3 text-[17px] leading-relaxed">
-                <NumberBadge number={index + 1} small />
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-6"><AiApiGuide /></div>
           <Link to="/parametres" className="btn btn-primary mt-6">Connecter mon IA</Link>
         </section>
 

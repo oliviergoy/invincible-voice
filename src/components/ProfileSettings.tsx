@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { authFetch } from "@/lib/auth-fetch";
 import { recordWav } from "@/lib/record-wav";
+import { AiApiOverview, AiProviderSetup, AiApiTroubleshooting } from "@/components/AiApiHelp";
 
 type Form = {
   display_name: string;
@@ -46,7 +47,7 @@ const inputClass = "field mt-2";
 
 export function Section({ num, color, title, children }: { num: string; color: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-4 py-8 sm:grid-cols-[140px_1fr]">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-4 py-8 sm:grid-cols-[140px_minmax(0,1fr)]">
       <div className="font-display text-[64px] leading-none" style={{ color }}>{num}</div>
       <div className="space-y-5">
         <h2 className="font-display text-[30px] leading-tight">{title}</h2>
@@ -197,6 +198,7 @@ export function ProfileSettings() {
       </Section>
 
       <Section num="02" color="var(--ink)" title="Mon IA">
+        <AiApiOverview />
         <Field label="Service">
           <select className={inputClass} value={form.ai_provider}
             onChange={(e) => set("ai_provider", e.target.value)}>
@@ -205,16 +207,17 @@ export function ProfileSettings() {
             <option value="mistral">Le Chat (Mistral)</option>
           </select>
         </Field>
+        <AiProviderSetup provider={form.ai_provider === "openai" ? "openai" : form.ai_provider === "mistral" ? "mistral" : "anthropic"} />
         <Field label="Ma clé"
-          hint={form.ai_provider === "openai"
-            ? "À créer sur platform.openai.com, rubrique API keys (commence par sk-)."
-            : form.ai_provider === "mistral"
-            ? "À créer sur console.mistral.ai, rubrique API Keys."
-            : "À créer sur console.anthropic.com, rubrique API Keys (commence par sk-ant-)."}>
+          hint="Collez uniquement votre clé API. Après l’enregistrement, le champ se vide et indique qu’une clé est enregistrée : ce n’est pas une erreur.">
           <input type="password" autoComplete="off" className={inputClass} value={aiKey}
             placeholder={hasAiKey ? "•••••••• enregistrée, tapez pour remplacer" : "Collez votre clé"}
             onChange={(e) => setAiKey(e.target.value)} />
         </Field>
+        <details className="text-[17px] leading-relaxed">
+          <summary className="cursor-pointer font-semibold">Besoin d’aide si la réponse ne se génère pas ?</summary>
+          <div className="mt-4"><AiApiTroubleshooting /></div>
+        </details>
       </Section>
 
       <Section num="03" color="var(--say)" title="Ma voix">

@@ -1,0 +1,78 @@
+type Provider = "anthropic" | "openai" | "mistral";
+
+const PROVIDERS: Record<Provider, { name: string; url: string; site: string; billing: string }> = {
+  anthropic: {
+    name: "Claude (Anthropic)",
+    url: "https://console.anthropic.com/",
+    site: "console.anthropic.com",
+    billing: "Dans Billing (facturation), vérifiez vos crédits API et ajoutez-en si nécessaire. L’API est facturée séparément de l’application Claude. Si votre abonnement inclut des crédits API, vérifiez leur activation et leur solde dans la Console.",
+  },
+  openai: {
+    name: "ChatGPT (OpenAI)",
+    url: "https://platform.openai.com/",
+    site: "platform.openai.com",
+    billing: "Dans Billing (facturation), vérifiez le solde de votre compte API et ajoutez du crédit si nécessaire. ChatGPT et l’API ont une facturation séparée : un abonnement ChatGPT Plus ne suffit pas. Si votre offre donne droit à des crédits API, vérifiez leur activation et leur solde sur cette plateforme.",
+  },
+  mistral: {
+    name: "Le Chat (Mistral)",
+    url: "https://console.mistral.ai/",
+    site: "console.mistral.ai",
+    billing: "Vérifiez l’offre API et les limites de votre compte. Un éventuel accès gratuit est soumis aux conditions et quotas de Mistral ; il n’est pas illimité. Pour l’offre payante, configurez la facturation. Un abonnement Le Chat ne remplace pas l’accès API.",
+  },
+};
+
+export function AiApiOverview() {
+  return (
+    <div className="space-y-4 text-[17px] leading-relaxed">
+      <p><strong>À quoi sert l’API ?</strong> C’est le lien qui permet à Invincible Voice de demander à Claude, ChatGPT ou Mistral de rédiger un texte pour vous, sans ouvrir leur application. Un seul de ces services suffit.</p>
+      <ul className="list-disc space-y-2 pl-5">
+        <li><strong>« Demandez-moi » et « Améliorer » utilisent votre IA.</strong> Votre question ou vos mots, ainsi que la présentation et les documents utiles à la réponse, sont transmis au service choisi.</li>
+        <li><strong>« Tel quel » n’utilise pas l’IA.</strong> Il conserve vos mots. Le bouton « Lire » fait appel à votre service de voix, Kyutai (Gradium) ou ElevenLabs, avec une clé et un compte distincts.</li>
+      </ul>
+      <p><strong>Qu’est-ce qu’une clé API ?</strong> C’est un code secret créé sur le site du fournisseur. Il autorise l’application à utiliser votre compte API. Ce n’est ni votre mot de passe, ni votre adresse e-mail. Gardez-le privé et ne l’envoyez pas dans un message ou une capture d’écran.</p>
+      <p><strong>Qui paie ?</strong> L’utilisation de l’IA dépend de votre compte API, pas simplement de votre abonnement à l’application de discussion. Les frais éventuels sont facturés par le fournisseur selon la quantité de texte envoyée et reçue, y compris les documents. Consultez ses tarifs, son solde et ses limites avant de commencer.</p>
+    </div>
+  );
+}
+
+export function AiProviderSetup({ provider }: { provider: Provider }) {
+  const info = PROVIDERS[provider];
+  return (
+    <div className="space-y-3 text-[17px] leading-relaxed">
+      <h3 className="font-display text-[23px]">Connecter {info.name}</h3>
+      <ol className="list-decimal space-y-3 pl-6">
+        <li>Créez un compte ou connectez-vous sur <a href={info.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ask underline underline-offset-4">{info.site}</a>. C’est la plateforme API, pas l’application de discussion.</li>
+        <li>{info.billing} Consultez aussi Usage (consommation) et Limits (limites), si disponibles, pour suivre vos dépenses.</li>
+        <li>Dans API Keys (clés API), créez une nouvelle clé et copiez-la immédiatement. Elle peut ne plus être visible ensuite.</li>
+        <li>Dans Invincible Voice, choisissez <strong>{info.name}</strong> dans « Service », collez cette clé dans « Ma clé », puis touchez <strong>« Enregistrer » en bas de la page</strong>.</li>
+      </ol>
+      <p className="text-muted">Si vous changez de service, collez aussi une nouvelle clé créée chez ce fournisseur : une clé OpenAI ne fonctionne pas avec Claude ou Mistral.</p>
+    </div>
+  );
+}
+
+export function AiApiTroubleshooting() {
+  return (
+    <div className="space-y-3 text-[17px] leading-relaxed">
+      <h3 className="font-display text-[23px]">Si aucune réponse n’apparaît</h3>
+      <ul className="list-disc space-y-2 pl-5">
+        <li><strong>Clé absente ou refusée :</strong> vérifiez que la clé correspond au service choisi, remplacez-la si nécessaire, puis touchez « Enregistrer ».</li>
+        <li><strong>Crédit épuisé ou limite atteinte :</strong> vérifiez la facturation et la consommation sur la plateforme API. Une clé peut être valide, mais ne plus permettre de générer une réponse.</li>
+        <li><strong>« Tel quel » se lit, mais « Améliorer » ou « Demandez-moi » échoue :</strong> vérifiez d’abord votre compte IA, pas votre voix.</li>
+        <li><strong>Sur un autre appareil :</strong> connectez-vous avec le même compte Google pour retrouver vos réglages, puis essayez une question courte, par exemple « Comment vas-tu ? ».</li>
+      </ul>
+    </div>
+  );
+}
+
+export function AiApiGuide() {
+  return (
+    <div className="space-y-8">
+      <AiApiOverview />
+      <AiProviderSetup provider="mistral" />
+      <AiProviderSetup provider="openai" />
+      <AiProviderSetup provider="anthropic" />
+      <AiApiTroubleshooting />
+    </div>
+  );
+}
