@@ -54,6 +54,20 @@ function aiFailure(provider: string, status: number, body: string) {
 
 type Msg = { role: "user" | "assistant"; content: string };
 
+/** Mistral answers with plain text, or with a list of parts where the reasoning comes before the answer: keep only the answer. */
+export function mistralText(content: unknown): string {
+  if (typeof content === "string") return content.trim();
+  if (!Array.isArray(content)) return "";
+  return content
+    .map((part: unknown) => {
+      if (typeof part === "string") return part;
+      const p = part as { type?: unknown; text?: unknown } | null;
+      return p && p.type === "text" && typeof p.text === "string" ? p.text : "";
+    })
+    .join("")
+    .trim();
+}
+
 /** Calls the user's own Claude, ChatGPT or Mistral key. */
 export async function callUserAI(
   settings: UserSettings | null,
@@ -65,20 +79,26 @@ export async function callUserAI(
   if (!aiKey) return { error: "no_ai_key", status: 400 };
 
   if (settings?.ai_provider === "mistral") {
-    const r = await fetch("https://api.mistral.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        model: "mistral-large-latest",
-        max_tokens: maxTokens,
-        messages: [{ role: "system", content: system }, ...messages],
-      }),
-    });
+    // mistral-large-latest reasons before answering: keep that short, and leave room for the answer.
+    const ask = (effort: boolean) =>
+      fetch("https://api.mistral.ai/v1/chat/completions", {
+        method: "POST",
+        headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          model: "mistral-large-latest",
+          max_tokens: maxTokens * 4,
+          ...(effort ? { reasoning_effort: "low" } : {}),
+          messages: [{ role: "system", content: system }, ...messages],
+        }),
+      });
+    let r = await ask(true);
+    // A model that does not know reasoning_effort refuses the request: ask again without it.
+    if (r.status === 400 || r.status === 422) r = await ask(false);
     if (!r.ok) {
       return aiFailure("Mistral", r.status, await r.text());
     }
-    const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    return { text: (d.choices?.[0]?.message?.content ?? "").trim() };
+    const d = (await r.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
+    return { text: mistralText(d.choices?.[0]?.message?.content) };
   }
 
   if (settings?.ai_provider === "openai") {
