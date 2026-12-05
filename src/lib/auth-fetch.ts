@@ -13,7 +13,7 @@ export const ERROR_HINTS: Record<string, string> = {
   ai_key_rejected:
     "Votre clé d'IA est refusée par le fournisseur. Vérifiez-la ou remplacez-la dans les Paramètres (⚙).",
   ai_no_plan:
-    "Votre clé d'IA est valide, mais votre compte n'a pas encore d'offre API active. Sur la plateforme du fournisseur (par exemple console.mistral.ai), choisissez une offre dans Billing, puis réessayez.",
+    "Votre clé d'IA est valide, mais votre compte ne peut pas encore générer de réponses. Chez Mistral, la formule gratuite ne suffit pas : sur admin.mistral.ai, ajoutez une carte et du crédit dans Facturation, activez « API Pay-As-You-Go » dans Abonnement, puis réessayez dans quelques minutes.",
   ai_no_credit:
     "Votre compte d'IA (Claude, ChatGPT ou Mistral) n'a plus de crédit ou a atteint sa limite. Ajoutez du crédit chez le fournisseur, puis réessayez.",
   no_voice: "Ajoutez votre clé et votre voix dans les Paramètres (⚙).",

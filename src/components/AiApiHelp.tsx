@@ -17,7 +17,7 @@ const PROVIDERS: Record<Provider, { name: string; url: string; site: string; bil
     name: "Le Chat (Mistral)",
     url: "https://console.mistral.ai/",
     site: "console.mistral.ai",
-    billing: "Vérifiez l’offre API et les limites de votre compte. Un éventuel accès gratuit est soumis aux conditions et quotas de Mistral ; il n’est pas illimité. Pour l’offre payante, configurez la facturation. Un abonnement Le Chat ne remplace pas l’accès API.",
+    billing: "Mistral ne propose plus d’accès gratuit pour l’API : la formule « Gratuit » ne permet pas de générer des réponses. Dans Facturation, ajoutez une carte bancaire puis du crédit (quelques euros suffisent). Dans Abonnement, activez ensuite « API Pay-As-You-Go » et attendez deux à trois minutes. Un abonnement Le Chat ne remplace pas l’accès API.",
   },
 };
 
@@ -57,7 +57,7 @@ export function AiApiTroubleshooting() {
       <h3 className="font-display text-[23px]">Si aucune réponse n’apparaît</h3>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>Clé absente ou refusée :</strong> vérifiez que la clé correspond au service choisi, remplacez-la si nécessaire, puis touchez « Enregistrer ».</li>
-        <li><strong>Clé valide, mais pas d’offre API active :</strong> la clé existe, mais le compte n’a encore choisi aucune offre. Chez Mistral, ouvrez Billing sur console.mistral.ai et activez une offre, gratuite ou payante, puis réessayez.</li>
+        <li><strong>Clé valide, mais pas d’offre API active :</strong> la clé existe, mais le compte ne peut pas encore générer de réponses. Chez Mistral, la formule « Gratuit » ne suffit pas : sur admin.mistral.ai, ajoutez une carte et du crédit dans Facturation, activez « API Pay-As-You-Go » dans Abonnement, attendez deux à trois minutes, puis réessayez.</li>
         <li><strong>Crédit épuisé ou limite atteinte :</strong> vérifiez la facturation et la consommation sur la plateforme API. Une clé peut être valide, mais ne plus permettre de générer une réponse.</li>
         <li><strong>« Tel quel » se lit, mais « Améliorer » ou « Demandez-moi » échoue :</strong> vérifiez d’abord votre compte IA, pas votre voix.</li>
         <li><strong>Sur un autre appareil :</strong> connectez-vous avec le même compte Google pour retrouver vos réglages, puis essayez une question courte, par exemple « Comment vas-tu ? ».</li>
