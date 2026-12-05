@@ -44,11 +44,14 @@ export async function getUserContext(
   return { userId, settings: settings ?? null };
 }
 
-/** Names the failures the user can fix themselves: a refused key, or an account without credit. */
-function aiFailure(provider: string, status: number, body: string) {
+/** Names the failures the user can fix themselves: a refused key, an account without an API plan, or without credit. */
+export function aiFailure(provider: string, status: number, body: string) {
   console.error(`${provider} error`, status, body);
-  if (status === 401 || status === 403) return { error: "ai_key_rejected", status: 400 };
-  if (status === 429 || /credit|quota|billing/i.test(body)) return { error: "ai_no_credit", status: 400 };
+  if (status === 401) return { error: "ai_key_rejected", status: 400 };
+  // A valid key on an account with no API plan yet (Mistral answers 402 or 403 with these codes).
+  if (/subscription|tier_not_allowed|no_api_budget/i.test(body)) return { error: "ai_no_plan", status: 400 };
+  if (status === 402 || status === 429 || /credit|quota|billing/i.test(body)) return { error: "ai_no_credit", status: 400 };
+  if (status === 403) return { error: "ai_key_rejected", status: 400 };
   return { error: "ai_error", status: 502 };
 }
 
@@ -80,20 +83,27 @@ export async function callUserAI(
 
   if (settings?.ai_provider === "mistral") {
     // mistral-large-latest reasons before answering: keep that short, and leave room for the answer.
-    const ask = (effort: boolean) =>
+    const ask = (model: string, effort: boolean) =>
       fetch("https://api.mistral.ai/v1/chat/completions", {
         method: "POST",
         headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
         body: JSON.stringify({
-          model: "mistral-large-latest",
+          model,
           max_tokens: maxTokens * 4,
           ...(effort ? { reasoning_effort: "low" } : {}),
           messages: [{ role: "system", content: system }, ...messages],
         }),
       });
-    let r = await ask(true);
-    // A model that does not know reasoning_effort refuses the request: ask again without it.
-    if (r.status === 400 || r.status === 422) r = await ask(false);
+    const askModel = async (model: string) => {
+      const first = await ask(model, true);
+      // A model that does not know reasoning_effort refuses the request: ask again without it.
+      return first.status === 400 || first.status === 422 ? ask(model, false) : first;
+    };
+    let r = await askModel("mistral-large-latest");
+    // Some Mistral plans exclude the large model: fall back to the small one.
+    if (r.status === 403 && /tier_not_allowed/.test(await r.clone().text())) {
+      r = await askModel("mistral-small-latest");
+    }
     if (!r.ok) {
       return aiFailure("Mistral", r.status, await r.text());
     }

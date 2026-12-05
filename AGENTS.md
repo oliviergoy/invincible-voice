@@ -6,3 +6,4 @@
 - Both speaking views use the shared authenticated PCM streaming player, with provider sample rates and abortable playback; why: audio starts before synthesis finishes, including on Safari, without putting credentials in audio URLs.
 - Keep API setup explanations in the shared AiApiHelp component used by settings and the guide; why: provider steps, billing caveats and troubleshooting must stay consistent.
 - Read Mistral answers through `mistralText` (src/lib/server-user.ts) and keep its reasoning short; why: the model returns its reasoning as separate parts before the answer and spends the token budget on it.
+- Mistral falls back to `mistral-small-latest` when the account's plan refuses the large model (`tier_not_allowed`), and plan/budget refusals map to `ai_no_plan`, not `ai_key_rejected`; why: a valid key without an API plan must not be reported as a wrong key.
