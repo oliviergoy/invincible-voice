@@ -5,6 +5,7 @@ import { getExtraKnowledge } from "@/lib/knowledge-store";
 import { authFetch, ERROR_HINTS, ttsErrorMessage } from "@/lib/auth-fetch";
 import FullscreenReader from "@/components/FullscreenReader";
 import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/dire")({
   staticData: { sitemap: true },
@@ -99,6 +100,7 @@ function DirePage() {
   const [keywords, setKeywords] = useState("");
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lang, setLang] = useState<Lang>("fr");
   const [mode, setMode] = useState<Mode>("asis");
   const [editing, setEditing] = useState<Record<string, string | undefined>>({});
@@ -153,6 +155,7 @@ function DirePage() {
     if (mode === "asis") {
       setError(null);
       setItems((cur) => [...cur, { id: genId(), keywords: trimmed, sentence: trimmed }]);
+      setSelectedId(null);
       setKeywords("");
       return;
     }
@@ -181,6 +184,7 @@ function DirePage() {
       const sentence = (data.text ?? "").trim();
       if (!sentence) throw new Error("empty");
       setItems((cur) => [...cur, { id: genId(), keywords: trimmed, sentence }]);
+      setSelectedId(null);
       setKeywords("");
     } catch {
       setError(t.error);
@@ -255,10 +259,10 @@ function DirePage() {
     [voice, stopAudio, t, lang],
   );
 
-  const last = items[items.length - 1];
+  const last = items.find((item) => item.id === selectedId) ?? items[items.length - 1];
   const lastEditing = last ? editing[last.id] !== undefined : false;
   const lastState = last ? ttsState[last.id] ?? "idle" : "idle";
-  const history = items.slice(0, -1).reverse();
+  const history = items.filter((item) => item.id !== last?.id).reverse();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -311,7 +315,7 @@ function DirePage() {
               </div>
               <div className="relative">
                 <div
-                  className="font-display px-7 py-8 text-[36px] leading-[1.15] whitespace-pre-wrap sm:px-10 sm:py-10 sm:text-[64px]"
+                   className="font-display break-words px-7 py-8 text-[36px] leading-[1.15] whitespace-pre-wrap sm:px-10 sm:py-10 sm:text-[64px]"
                   style={{ background: "var(--say)", color: "var(--ink)", borderRadius: 36 }}
                 >
                   {lastEditing ? (
@@ -394,15 +398,19 @@ function DirePage() {
             <ul className="mt-10 space-y-2">
               {history.map((item) => (
                 <li key={item.id}>
-                  <button
+                   <Button
                     type="button"
-                    onClick={() => void playTTS(item)}
-                    className="w-full rounded-2xl border-2 bg-card px-4 py-3 text-left text-[17px]"
-                    aria-label={`${lang === "fr" ? "Lire" : "Read"} : ${item.sentence}`}
+                     variant="ghost"
+                     onClick={() => {
+                       stopAudio();
+                       setSelectedId(item.id);
+                       scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                     }}
+                     className="h-auto w-full justify-start rounded-2xl border-2 bg-card px-4 py-3 text-left text-[17px] whitespace-pre-wrap break-words"
+                     aria-label={`${lang === "fr" ? "Afficher" : "Display"} : ${item.sentence}`}
                   >
-                    {(ttsState[item.id] ?? "idle") === "playing" ? "■ " : "▸ "}
                     {item.sentence}
-                  </button>
+                   </Button>
                 </li>
               ))}
             </ul>

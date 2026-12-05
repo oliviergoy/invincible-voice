@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Sélectionner une phrase de l’historique pour l’afficher, l’éditer, la lire ou l’ouvrir en plein écran
+
 - [x] Clarifier dans les paramètres et le guide les clés API Mistral, ChatGPT et Claude, la facturation et le dépannage
 
 - [x] Diffuser progressivement les voix Kyutai et ElevenLabs dans les deux modes, avec arrêt immédiat
