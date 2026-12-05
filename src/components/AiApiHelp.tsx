@@ -57,6 +57,7 @@ export function AiApiTroubleshooting() {
       <h3 className="font-display text-[23px]">Si aucune réponse n’apparaît</h3>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>Clé absente ou refusée :</strong> vérifiez que la clé correspond au service choisi, remplacez-la si nécessaire, puis touchez « Enregistrer ».</li>
+        <li><strong>Clé valide, mais pas d’offre API active :</strong> la clé existe, mais le compte n’a encore choisi aucune offre. Chez Mistral, ouvrez Billing sur console.mistral.ai et activez une offre, gratuite ou payante, puis réessayez.</li>
         <li><strong>Crédit épuisé ou limite atteinte :</strong> vérifiez la facturation et la consommation sur la plateforme API. Une clé peut être valide, mais ne plus permettre de générer une réponse.</li>
         <li><strong>« Tel quel » se lit, mais « Améliorer » ou « Demandez-moi » échoue :</strong> vérifiez d’abord votre compte IA, pas votre voix.</li>
         <li><strong>Sur un autre appareil :</strong> connectez-vous avec le même compte Google pour retrouver vos réglages, puis essayez une question courte, par exemple « Comment vas-tu ? ».</li>
