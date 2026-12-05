@@ -76,24 +76,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Invincible Voice" },
-      {
-        name: "description",
-        content:
-          "Conversez avec Olivier Goy, ambassadeur de l'Institut du Cerveau. Posez votre question, éditez la réponse, écoutez-la à voix haute.",
-      },
-      { name: "author", content: "Institut du Cerveau" },
-      { property: "og:title", content: "Invincible Voice — Institut du Cerveau" },
-      {
-        property: "og:description",
-        content: "Conversez avec Olivier Goy — Institut du Cerveau, Les Invincibles.",
-      },
+      { property: "og:site_name", content: "Invincible Voice" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Invincible Voice — Institut du Cerveau" },
-      { name: "description", content: "\"Invincible Voice\" is a French chat interface for conversing with an AI persona of Olivier Goy." },
-      { property: "og:description", content: "\"Invincible Voice\" is a French chat interface for conversing with an AI persona of Olivier Goy." },
-      { name: "twitter:description", content: "\"Invincible Voice\" is a French chat interface for conversing with an AI persona of Olivier Goy." },
+      {
+        name: "twitter:description",
+        content: "Invincible Voice est une application personnalisée pour chacun : préparez vos phrases, répondez aux questions et communiquez avec votre propre voix.",
+      },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
