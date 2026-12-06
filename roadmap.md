@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Compter anonymement les phrases et réponses générées avec succès, sans leur contenu ni identité personnelle
+
 - [x] Sélectionner une phrase de l’historique pour l’afficher, l’éditer, la lire ou l’ouvrir en plein écran
 
 - [x] Clarifier dans les paramètres et le guide les clés API Mistral, ChatGPT et Claude, la facturation et le dépannage

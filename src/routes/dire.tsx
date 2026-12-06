@@ -184,6 +184,7 @@ function DirePage() {
       const sentence = (data.text ?? "").trim();
       if (!sentence) throw new Error("empty");
       setItems((cur) => [...cur, { id: genId(), keywords: trimmed, sentence }]);
+      window.__lovableEvents?.track?.("project.phrase_generated", { mode: "improve" });
       setSelectedId(null);
       setKeywords("");
     } catch {

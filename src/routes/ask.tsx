@@ -186,11 +186,14 @@ function Index() {
         });
         const data = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
         if (!res.ok && !(data.error && ERROR_HINTS[data.error])) throw new Error("chat");
-        const reply = res.ok ? (data.text ?? "").trim() : ERROR_HINTS[data.error!];
+        const reply = res.ok ? (data.text ?? "").trim() : (data.error ? ERROR_HINTS[data.error] : undefined);
         setMessages((cur) => [
           ...cur,
           { id: genId(), role: "assistant", content: reply || t.errorChat },
         ]);
+        if (res.ok && reply) {
+          window.__lovableEvents?.track?.("project.phrase_generated", { mode: "ask" });
+        }
       } catch {
         setMessages((cur) => [
           ...cur,

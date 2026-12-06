@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.phrase_generated": {
+      "event_schema_version": 1,
+      "description": "An AI-generated phrase or answer is received successfully and is nonempty in Improve or Ask; excludes typed text, edits, playback and failures.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "improve",
+              "ask"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
