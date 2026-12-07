@@ -244,6 +244,7 @@ function DirePage() {
         await player.play(item.sentence, () => {
           if (audioRef.current === player && playingIdRef.current === item.id) {
             setTtsState((s) => ({ ...s, [item.id]: "playing" }));
+            window.__lovableEvents?.track?.("project.phrase_read", { mode: "dire" });
           }
         });
       } catch (err) {

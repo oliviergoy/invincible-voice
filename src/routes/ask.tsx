@@ -272,6 +272,7 @@ function Index() {
         await player.play(msg.content, () => {
           if (audioRef.current === player && playingIdRef.current === msg.id) {
             setTtsState((s) => ({ ...s, [msg.id]: "playing" }));
+            window.__lovableEvents?.track?.("project.phrase_read", { mode: "ask" });
           }
         });
       } catch (err) {

@@ -1,5 +1,7 @@
 # Project rules
 
+- Count each playback start through `project.phrase_read` directly in the existing player callbacks with only a `dire` or `ask` mode; why: readings must remain separate from AI generations, exclude failures before audio starts, and include replays and typed phrases without recording text.
+
 - Count successful nonempty AI responses through `project.phrase_generated` directly in the existing handlers, with only an `improve` or `ask` mode; why: anonymous aggregate measurement must exclude typed text, edits, playback and failures.
 
 - Every /api/* route calls `getUserContext` (src/lib/server-user.ts) and uses the caller's own keys from `user_settings`; why: each account pays for its own AI and voice usage.

@@ -24,6 +24,30 @@
         ],
         "type": "object"
       }
+    },
+    "project.phrase_read": {
+      "event_schema_version": 1,
+      "description": "A phrase's audio playback starts in Dire or Ask; counts each replay, including typed or edited phrases, excludes failures before playback starts; does not imply playback completed.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "dire",
+              "ask"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      }
     }
   }
 }
