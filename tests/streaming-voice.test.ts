@@ -3,6 +3,10 @@ import { synthesize } from "../src/lib/server-voice";
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
 
+const authorizedVoiceList = () => new Response(JSON.stringify([
+  { uid: "test", name: "Voix test", language: "fr", is_catalog: false },
+]));
+
 for (const provider of ["gradium", "elevenlabs"] as const) {
   describe(provider, () => {
     test("returns the first audio before upstream completes, in order", async () => {
@@ -10,6 +14,9 @@ for (const provider of ["gradium", "elevenlabs"] as const) {
       let requestedUrl = "";
       let requestedBody: Record<string, unknown> = {};
       globalThis.fetch = (async (input, init) => {
+        if (provider === "gradium" && String(input).includes("/voices/")) {
+          return authorizedVoiceList();
+        }
         requestedUrl = String(input);
         requestedBody = JSON.parse(String(init?.body));
         return new Response(new ReadableStream<Uint8Array>({ start(c) { upstream = c; c.enqueue(new Uint8Array([1, 2])); } }));
@@ -30,10 +37,15 @@ for (const provider of ["gradium", "elevenlabs"] as const) {
 
     test("stopping the response cancels upstream", async () => {
       let cancelled = false;
-      globalThis.fetch = (async () => new Response(new ReadableStream({
-        start(c) { c.enqueue(new Uint8Array([1, 2])); },
-        cancel() { cancelled = true; },
-      }))) as typeof fetch;
+      globalThis.fetch = (async (input) => {
+        if (provider === "gradium" && String(input).includes("/voices/")) {
+          return authorizedVoiceList();
+        }
+        return new Response(new ReadableStream({
+          start(c) { c.enqueue(new Uint8Array([1, 2])); },
+          cancel() { cancelled = true; },
+        }));
+      }) as typeof fetch;
       const response = await synthesize({ provider, key: "test", voiceId: "test" }, "Bonjour", true);
       await response.body?.cancel();
       expect(cancelled).toBe(true);
@@ -42,7 +54,9 @@ for (const provider of ["gradium", "elevenlabs"] as const) {
 }
 
 test("empty Gradium audio preserves the existing long-text error", async () => {
-  globalThis.fetch = (async () => new Response(new Uint8Array())) as typeof fetch;
+  globalThis.fetch = (async (input) => String(input).includes("/voices/")
+    ? authorizedVoiceList()
+    : new Response(new Uint8Array())) as typeof fetch;
   const response = await synthesize({ provider: "gradium", key: "test", voiceId: "test" }, "a".repeat(1501), true);
   expect(response.status).toBe(400);
   expect(await response.text()).toBe("voice_text_too_long");

@@ -92,16 +92,21 @@ export async function createGradiumVoice(
   return { error: "upstream_error", status: 502 };
 }
 
+async function authorizedGradiumVoice(
+  voice: ActiveVoice,
+): Promise<{ voiceId: string; name: string } | { error: string; status: number }> {
+  const listed = await listGradiumVoices(voice.key);
+  if ("error" in listed) return listed;
+  const match = listed.voices.find((candidate) => candidate.id === voice.voiceId);
+  return match
+    ? { voiceId: match.id, name: match.name }
+    : { error: "no_voice", status: 400 };
+}
+
 export async function voiceName(voice: ActiveVoice): Promise<string | null> {
   if (voice.provider === "gradium") {
-    const r = await fetch(`${GRADIUM_API}/voices/${encodeURIComponent(voice.voiceId)}`, {
-      headers: { "x-api-key": voice.key },
-    });
-    if (r.ok) return ((await r.json()) as { name?: string }).name ?? "Ma voix";
-    if (r.status === 401) return null;
-    const listed = await listGradiumVoices(voice.key);
-    if ("error" in listed) return null;
-    return listed.voices.find((v) => v.id === voice.voiceId)?.name ?? null;
+    const authorized = await authorizedGradiumVoice(voice);
+    return "error" in authorized ? null : authorized.name;
   }
   const r = await fetch(
     `https://api.elevenlabs.io/v1/voices/${encodeURIComponent(voice.voiceId)}`,
@@ -183,13 +188,17 @@ async function streamAudio(upstream: Response, sampleRate: number, text: string)
 
 export async function synthesize(voice: ActiveVoice, text: string, stream = false, signal?: AbortSignal): Promise<Response> {
   if (voice.provider === "gradium") {
+    const authorized = await authorizedGradiumVoice(voice);
+    if ("error" in authorized) {
+      return new Response(authorized.error, { status: authorized.status });
+    }
     const upstream = await fetch(`${GRADIUM_API}/speech/tts`, {
       method: "POST",
       ...(signal ? { signal } : {}),
       headers: { "x-api-key": voice.key, "content-type": "application/json" },
       body: JSON.stringify({
         text,
-        voice_id: voice.voiceId,
+        voice_id: authorized.voiceId,
         output_format: stream ? "pcm" : "wav",
         only_audio: true,
       }),
