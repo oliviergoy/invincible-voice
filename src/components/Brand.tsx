@@ -61,8 +61,8 @@ export function AppHeader({
   );
 }
 
-export function ModeTabs({ active }: { active: "ask" | "dire" }) {
-  const base = "flex min-h-[72px] flex-1 items-center gap-3 px-5 text-[20px] sm:px-8 sm:text-[26px] font-display";
+export function ModeTabs({ active }: { active: "ask" | "dire" | "favoris" }) {
+  const base = "flex min-h-[72px] min-w-0 flex-1 items-center justify-center gap-2 px-2 text-[16px] sm:gap-3 sm:px-8 sm:text-[26px] font-display";
   const ask = active === "ask";
   return (
     <nav className="flex w-full" aria-label="Modes">
@@ -79,13 +79,14 @@ export function ModeTabs({ active }: { active: "ask" | "dire" }) {
       <Link
         to="/dire"
         className={`${base} justify-end text-right`}
-        aria-current={!ask ? "page" : undefined}
-        style={!ask
+        aria-current={active === "dire" ? "page" : undefined}
+        style={active === "dire"
           ? { background: "var(--say)", color: "var(--ink)", borderBottom: "3px solid var(--say)" }
           : { background: "var(--paper)", color: "var(--say)", borderBottom: "3px solid var(--ink)" }}
       >
         Je veux te dire <BubbleIcon />
       </Link>
+      <Link to="/favoris" className={base} aria-current={active === "favoris" ? "page" : undefined} style={{ background: active === "favoris" ? "var(--ink)" : "var(--paper)", color: active === "favoris" ? "var(--paper)" : "var(--ink)", borderBottom: "3px solid var(--ink)" }}><span aria-hidden="true">★</span> Favoris</Link>
     </nav>
   );
 }

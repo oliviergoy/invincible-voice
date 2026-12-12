@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Ajouter les étoiles réversibles dans les deux modes et l’onglet Favoris, sauvegardé par compte ; persistance, isolation, doublons et erreurs vérifiés.
+
 - [x] Compter séparément les lectures démarrées et les phrases générées, sans reconstituer les lectures antérieures (testé ; à publier)
 
 - [x] Compter anonymement les phrases et réponses générées avec succès, sans leur contenu ni identité personnelle

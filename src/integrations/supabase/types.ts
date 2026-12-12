@@ -23,6 +23,7 @@ export type Database = {
           text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -37,6 +38,31 @@ export type Database = {
           name?: string
           size?: number
           text?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_favorites: {
+        Row: {
+          created_at: string
+          id: string
+          mode: string
+          sentence: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          mode: string
+          sentence: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mode?: string
+          sentence?: string
           user_id?: string
         }
         Relationships: []
@@ -57,6 +83,7 @@ export type Database = {
           voice_id: string
           voice_provider: string
         }
+        ComputedFields: never
         Insert: {
           ai_key?: string
           ai_provider?: string

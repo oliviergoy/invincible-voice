@@ -6,6 +6,7 @@ import { authFetch, ERROR_HINTS, ttsErrorMessage } from "@/lib/auth-fetch";
 import { recordWav } from "@/lib/record-wav";
 import FullscreenReader from "@/components/FullscreenReader";
 import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
+import { FavoriteStar } from "@/components/FavoritesProvider";
 
 export const Route = createFileRoute("/ask")({
   staticData: { sitemap: true },
@@ -347,6 +348,7 @@ function Index() {
             <MessageBubble
               key={m.id}
               msg={m}
+              lang={lang}
               t={t}
               voice={voice}
               isEditing={editing[m.id] !== undefined}
@@ -437,6 +439,7 @@ function Index() {
 
 function MessageBubble({
   msg,
+  lang,
   t,
   voice,
   isEditing,
@@ -451,6 +454,7 @@ function MessageBubble({
   onFullscreenRotated,
 }: {
   msg: Message;
+  lang: Lang;
   t: typeof LABELS["fr"];
   voice: { id: string; name: string } | null;
   isEditing: boolean;
@@ -502,6 +506,7 @@ function MessageBubble({
         ) : (
           <>
             {msg.edited && <span className="text-[14px]" style={{ color: "var(--muted)" }}>{t.edited}</span>}
+            <FavoriteStar sentence={msg.content} mode="ask" lang={lang} />
             <button type="button" onClick={onFullscreen} className="btn btn-secondary" title="Plein écran, dans le sens de lecture">
               {t.fullscreenLabel}
             </button>

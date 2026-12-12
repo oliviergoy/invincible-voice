@@ -6,6 +6,7 @@ import { authFetch, ERROR_HINTS, ttsErrorMessage } from "@/lib/auth-fetch";
 import FullscreenReader from "@/components/FullscreenReader";
 import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
 import { Button } from "@/components/ui/button";
+import { FavoriteStar } from "@/components/FavoritesProvider";
 
 export const Route = createFileRoute("/dire")({
   staticData: { sitemap: true },
@@ -347,6 +348,7 @@ function DirePage() {
                 ) : (
                   <>
                     {last.edited && <span className="text-[14px]" style={{ color: "var(--muted)" }}>{t.edited}</span>}
+                    <FavoriteStar sentence={last.sentence} mode="dire" lang={lang} />
                     <button
                       type="button"
                       className="btn btn-secondary"

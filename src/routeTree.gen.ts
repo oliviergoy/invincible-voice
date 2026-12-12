@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AskRouteImport } from './routes/ask'
 import { Route as DireRouteImport } from './routes/dire'
+import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -35,6 +36,11 @@ const AskRoute = AskRouteImport.update({
 const DireRoute = DireRouteImport.update({
   id: '/dire',
   path: '/dire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavorisRoute = FavorisRouteImport.update({
+  id: '/favoris',
+  path: '/favoris',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuideRoute = GuideRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/dire': typeof DireRoute
+  '/favoris': typeof FavorisRoute
   '/guide': typeof GuideRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/dire': typeof DireRoute
+  '/favoris': typeof FavorisRoute
   '/guide': typeof GuideRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ask': typeof AskRoute
   '/dire': typeof DireRoute
+  '/favoris': typeof FavorisRoute
   '/guide': typeof GuideRoute
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/dire'
+    | '/favoris'
     | '/guide'
     | '/parametres'
     | '/sitemap.xml'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/dire'
+    | '/favoris'
     | '/guide'
     | '/parametres'
     | '/sitemap.xml'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ask'
     | '/dire'
+    | '/favoris'
     | '/guide'
     | '/parametres'
     | '/sitemap.xml'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AskRoute: typeof AskRoute
   DireRoute: typeof DireRoute
+  FavorisRoute: typeof FavorisRoute
   GuideRoute: typeof GuideRoute
   ParametresRoute: typeof ParametresRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/dire'
       fullPath: '/dire'
       preLoaderRoute: typeof DireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoris': {
+      id: '/favoris'
+      path: '/favoris'
+      fullPath: '/favoris'
+      preLoaderRoute: typeof FavorisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guide': {
@@ -279,6 +299,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AskRoute: AskRoute,
   DireRoute: DireRoute,
+  FavorisRoute: FavorisRoute,
   GuideRoute: GuideRoute,
   ParametresRoute: ParametresRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
