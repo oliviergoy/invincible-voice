@@ -2,6 +2,9 @@ import { z } from "zod";
 
 export type ConversationMessage = { role: "user" | "assistant"; content: string };
 
+export const MAX_CHAT_REFERENCE_CHARS = 120_000;
+export const MAX_EXPAND_REFERENCE_CHARS = 60_000;
+
 const conversationMessage = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.string().trim().min(1).max(20_000),
@@ -15,14 +18,14 @@ export const chatRequestSchema = z.object({
     .refine((messages) => messages.some((message) => message.role === "user")),
   lang: z.enum(["fr", "en"]).optional(),
   length: z.enum(["brief", "long"]).optional(),
-  extraKnowledge: z.string().max(120_000).optional(),
+  extraKnowledge: z.string().max(MAX_CHAT_REFERENCE_CHARS).optional(),
 });
 
 export const expandRequestSchema = z.object({
   keywords: z.string().trim().min(1).max(500),
   lang: z.enum(["fr", "en"]).optional(),
   length: z.enum(["brief", "long"]).optional(),
-  extraKnowledge: z.string().max(60_000).optional(),
+  extraKnowledge: z.string().max(MAX_EXPAND_REFERENCE_CHARS).optional(),
 });
 
 /** Reference documents stay in the user message, never in server-owned system instructions. */

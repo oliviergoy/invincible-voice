@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { MAX_CHAT_REFERENCE_CHARS } from "@/lib/ai-input";
 
 export type KnowledgeDoc = {
   id: string;
@@ -7,8 +8,6 @@ export type KnowledgeDoc = {
   addedAt: number;
   size: number;
 };
-
-const MAX_TOTAL_CHARS = 120_000; // ~30k tokens safety cap
 
 export async function loadDocs(): Promise<KnowledgeDoc[]> {
   const { data } = await supabase
@@ -37,20 +36,22 @@ export async function deleteAllDocs(ids: string[]) {
   if (ids.length) await supabase.from("user_documents").delete().in("id", ids);
 }
 
-export function buildExtraKnowledge(docs: KnowledgeDoc[]): string {
+export function buildExtraKnowledge(docs: KnowledgeDoc[], maxChars = MAX_CHAT_REFERENCE_CHARS): string {
   if (!docs.length) return "";
   let total = 0;
   const parts: string[] = [];
   for (const d of docs) {
-    const remaining = MAX_TOTAL_CHARS - total;
-    if (remaining <= 200) break;
+    const separator = parts.length ? "\n\n" : "";
+    const heading = `--- DOCUMENT : ${d.name} ---\n`;
+    const remaining = maxChars - total - separator.length - heading.length;
+    if (remaining <= 0) break;
     const slice = d.text.length > remaining ? d.text.slice(0, remaining) : d.text;
-    parts.push(`--- DOCUMENT : ${d.name} ---\n${slice}`);
-    total += slice.length;
+    parts.push(heading + slice);
+    total += separator.length + heading.length + slice.length;
   }
   return parts.join("\n\n");
 }
 
-export async function getExtraKnowledge(): Promise<string> {
-  return buildExtraKnowledge(await loadDocs());
+export async function getExtraKnowledge(maxChars = MAX_CHAT_REFERENCE_CHARS): Promise<string> {
+  return buildExtraKnowledge(await loadDocs(), maxChars);
 }

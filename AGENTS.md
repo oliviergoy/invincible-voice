@@ -1,5 +1,7 @@
 # Project rules
 
+- Share AI reference-document limits between request validation and document composition, counting document headings and separators; why: large personal documents must not make either speaking mode submit an invalid request.
+
 - Store favorite sentence snapshots in user_favorites with owner-only RLS, and share their account-scoped Query state through FavoritesProvider; why: stars and the favorites tab must agree across modes without leaking data between accounts.
 
 - Count each playback start through `project.phrase_read` directly in the existing player callbacks with only a `dire` or `ask` mode; why: readings must remain separate from AI generations, exclude failures before audio starts, and include replays and typed phrases without recording text.

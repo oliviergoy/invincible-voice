@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Corriger le dépassement des limites de documents dans « Améliorer » et « Demandez-moi » ; limites testées et générations réelles vérifiées sur le compte concerné.
+
 - [x] Ajouter les étoiles réversibles dans les deux modes et l’onglet Favoris, sauvegardé par compte ; persistance, isolation, doublons et erreurs vérifiés.
 
 - [x] Compter séparément les lectures démarrées et les phrases générées, sans reconstituer les lectures antérieures (testé ; à publier)

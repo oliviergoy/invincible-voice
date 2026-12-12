@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppHeader, ModeTabs, PillGroup } from "@/components/Brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getExtraKnowledge } from "@/lib/knowledge-store";
+import { MAX_EXPAND_REFERENCE_CHARS } from "@/lib/ai-input";
 import { authFetch, ERROR_HINTS, ttsErrorMessage } from "@/lib/auth-fetch";
 import FullscreenReader from "@/components/FullscreenReader";
 import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
@@ -170,7 +171,7 @@ function DirePage() {
           keywords: trimmed,
           lang,
           length: "long",
-          extraKnowledge: await getExtraKnowledge(),
+          extraKnowledge: await getExtraKnowledge(MAX_EXPAND_REFERENCE_CHARS),
         }),
       });
       if (!res.ok) {
