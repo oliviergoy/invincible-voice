@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Mettre à jour le guide et son PDF avec les trois étapes des favoris ; page, affichage sur téléphone, PDF de sept pages et téléchargement vérifiés.
+
 - [x] Corriger le dépassement des limites de documents dans « Améliorer » et « Demandez-moi » ; limites testées et générations réelles vérifiées sur le compte concerné.
 
 - [x] Ajouter les étoiles réversibles dans les deux modes et l’onglet Favoris, sauvegardé par compte ; persistance, isolation, doublons et erreurs vérifiés.

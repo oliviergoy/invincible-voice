@@ -14,12 +14,12 @@ export const Route = createFileRoute("/guide")({
       {
         name: "description",
         content:
-          "Apprenez à connecter Claude, ChatGPT ou Mistral, poser une question, préparer une phrase, utiliser votre voix et afficher un texte en plein écran avec Invincible Voice.",
+          "Apprenez à connecter votre IA, préparer une phrase, utiliser votre voix, afficher un texte en plein écran et conserver vos phrases favorites avec Invincible Voice.",
       },
       { property: "og:title", content: "Invincible Voice — Guide d'utilisation" },
       {
         property: "og:description",
-        content: "Le guide illustré des principales fonctions d'Invincible Voice.",
+        content: "Le guide d'Invincible Voice : questions, phrases, voix, plein écran et favoris personnels.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -204,10 +204,10 @@ function GuidePage() {
             </h1>
             <p className="mt-5 text-[20px] leading-relaxed" style={{ color: "var(--muted)" }}>
               Deux modes pour communiquer : répondre à une question ou préparer une phrase à dire.
-              Suivez les repères numérotés sur les captures d'écran.
+              Retrouvez aussi vos phrases préférées dans l’onglet Favoris. Suivez les repères numérotés sur les captures d'écran.
             </p>
           </div>
-          <a href="/guide-invincible-voice.pdf" download className="btn btn-secondary">
+          <a href="/guide-invincible-voice.pdf?v=20261212-favoris" download="guide-invincible-voice.pdf" className="btn btn-secondary">
             Télécharger le PDF
           </a>
         </div>
@@ -217,6 +217,7 @@ function GuidePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/ask" className="btn btn-ask">Essayer Demandez-moi</Link>
           <Link to="/dire" className="btn btn-say">Essayer Je veux te dire</Link>
+          <Link to="/favoris" className="btn btn-secondary">Ouvrir mes favoris</Link>
         </div>
 
         <IllustratedStep
@@ -235,7 +236,7 @@ function GuidePage() {
           tips={[
             "Choisissez le français ou l'anglais, puis une réponse brève ou longue.",
             "Écrivez votre question, utilisez un exemple ou dictez-la avec le micro, puis envoyez.",
-            "La réponse apparaît en bleu : modifiez-la, écoutez-la ou affichez-la en plein écran.",
+            "La réponse apparaît en bleu : modifiez-la, écoutez-la, affichez-la en plein écran ou touchez l’étoile pour la garder en favori.",
           ]}
         />
 
@@ -254,7 +255,7 @@ function GuidePage() {
           tips={[
             "Tel quel conserve exactement vos mots. Améliorer formule une phrase à partir de mots-clés.",
             "Écrivez vos mots ou votre phrase dans le champ du bas, puis touchez Générer.",
-            "Vérifiez la phrase orange, modifiez-la si nécessaire, puis touchez Lire pour utiliser votre voix.",
+            "Vérifiez la phrase orange, modifiez-la si nécessaire, puis touchez Lire pour utiliser votre voix. L’étoile permet de la garder en favori.",
           ]}
         />
 
@@ -314,6 +315,39 @@ function GuidePage() {
             ))}
           </div>
           <Link to="/parametres" className="btn btn-primary mt-6">Ouvrir les paramètres</Link>
+        </section>
+
+        <section className="mt-16 rounded-[28px] border-[3px] p-6 sm:p-8" aria-labelledby="guide-favorites">
+          <p className="font-display text-[28px]" style={{ color: "var(--say)" }}>06</p>
+          <h2 id="guide-favorites" className="font-display mt-2 text-[30px] sm:text-[40px]">
+            Gardez vos phrases en favoris
+          </h2>
+          <p className="mt-3 max-w-[760px] text-[18px] leading-relaxed" style={{ color: "var(--muted)" }}>
+            Une phrase utile au quotidien ? Gardez-la pour la retrouver sans avoir à la générer à nouveau.
+            Les favoris regroupent vos phrases des deux modes, y compris celles saisies en mode Tel quel.
+          </p>
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+            {[
+              ["Ajoutez une étoile", "Après l’affichage de la phrase dans Je veux te dire ou de la réponse dans Demandez-moi, touchez l’étoile vide. Elle devient pleine : la phrase est enregistrée."],
+              ["Retrouvez vos favoris", "Ouvrez l’onglet Favoris en haut de l’écran. Vos phrases y sont regroupées : vous pouvez les lire avec votre voix ou les afficher en plein écran, normal ou retourné."],
+              ["Retirez une phrase", "Touchez à nouveau l’étoile pleine, dans l’onglet Favoris ou sur la phrase d’origine. La phrase quitte les favoris, sans effacer celle affichée dans la conversation."],
+            ].map(([title, text], index) => (
+              <li key={title} className="rounded-2xl p-5" style={{ background: "var(--white)" }}>
+                <NumberBadge number={index + 1} small />
+                <h3 className="font-display mt-3 text-[21px]">{title}</h3>
+                <p className="mt-2 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>{text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 text-[18px] leading-relaxed">
+            Vos favoris sont personnels et conservés sur votre compte Google, même après avoir fermé ou rechargé la page.
+            Sur un autre appareil, connectez-vous avec le même compte pour les retrouver.
+          </p>
+          <p className="mt-3 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>
+            Vous pouvez aussi sélectionner une phrase de l’historique dans Je veux te dire pour l’afficher, l’éditer, puis lui ajouter une étoile.
+            Le favori conserve le texte au moment où vous l’ajoutez ; une modification ultérieure de la phrase d’origine ne change pas ce favori.
+          </p>
+          <Link to="/favoris" className="btn btn-primary mt-6">Retrouver mes phrases favorites</Link>
         </section>
       </main>
     </div>
