@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppHeader } from "@/components/Brand";
 import { AiApiGuide } from "@/components/AiApiHelp";
-import askScreenshot from "@/assets/guide/demandez-moi.png";
-import direScreenshot from "@/assets/guide/dire.png";
-import fullscreenScreenshot from "@/assets/guide/plein-ecran-retourne.png";
+import askAsset from "@/assets/guide/ask-20261217.png.asset.json";
+import direAsset from "@/assets/guide/dire-20261217.png.asset.json";
+import fullscreenAsset from "@/assets/guide/plein-ecran-20261217.png.asset.json";
+import gradiumAsset from "@/assets/guide/gradium-20261217.png.asset.json";
+import elevenlabsAsset from "@/assets/guide/elevenlabs-20261217.png.asset.json";
+import favoritesAsset from "@/assets/guide/favoris-20261217.png.asset.json";
 
 export const Route = createFileRoute("/guide")({
   staticData: { sitemap: true },
@@ -161,9 +164,9 @@ function IllustratedStep({
 
       {notice ? <MicNotice text={notice} /> : null}
 
-      <figure className="mt-7">
-        <div className="relative overflow-hidden rounded-[24px] border-[3px]" style={{ background: "var(--white)" }}>
-          <img src={image} alt={alt} className="block h-auto w-full" loading="lazy" />
+      <figure className="mt-7 grid items-start gap-7 sm:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+        <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[24px] border-[3px]" style={{ background: "var(--white)" }}>
+          <img src={image} alt={alt} width={390} height={1100} className="block h-auto w-full" loading="lazy" />
           {markers.map((marker) => (
             <span
               key={marker.number}
@@ -175,7 +178,7 @@ function IllustratedStep({
           ))}
         </div>
         <figcaption>
-          <ol className="mt-5 grid gap-4 md:grid-cols-3">
+          <ol className="grid gap-6">
             {tips.map((tip, index) => (
               <li key={tip} className="flex items-start gap-3 text-[17px] leading-relaxed">
                 <NumberBadge number={index + 1} small />
@@ -204,15 +207,27 @@ function GuidePage() {
             </h1>
             <p className="mt-5 text-[20px] leading-relaxed" style={{ color: "var(--muted)" }}>
               Deux modes pour communiquer : répondre à une question ou préparer une phrase à dire.
-              Retrouvez aussi vos phrases préférées dans l’onglet Favoris. Suivez les repères numérotés sur les captures d'écran.
+              Retrouvez aussi vos phrases préférées dans l’onglet Favoris. Ce guide V2 vous accompagne du premier essai aux réglages de votre voix.
             </p>
           </div>
-          <a href="/guide-invincible-voice.pdf?v=20261212-favoris" download="guide-invincible-voice.pdf" className="btn btn-secondary">
+          <a href="/guide-invincible-voice.pdf?v=20261217-v2" download="guide-invincible-voice.pdf" className="btn btn-secondary">
             Télécharger le PDF
           </a>
         </div>
 
         <DeviceBand />
+        <MicNotice text="Touchez le micro : Invincible Voice écoute votre interlocuteur" />
+        <p className="mt-4 text-[15px]" style={{ color: "var(--muted)" }}>Mise à jour du 17 décembre 2026. Les captures utilisent des exemples fictifs.</p>
+
+        <section className="mt-8 rounded-[24px] border-[3px] p-6 sm:p-8" aria-labelledby="guide-start">
+          <h2 id="guide-start" className="font-display text-[30px]">Commencez en trois étapes</h2>
+          <ol className="mt-5 list-decimal space-y-4 pl-6 text-[18px] leading-relaxed">
+            <li>Ouvrez <strong>myinvinciblevoice.com</strong> dans votre navigateur et touchez <strong>Continuer avec Google</strong>. Aucun fichier à télécharger pour utiliser le site.</li>
+            <li>L’application s’ouvre sur <strong>Je veux te dire</strong>, en mode <strong>Tel quel</strong>. Écrivez une phrase, touchez Générer, puis Lire ou Plein écran.</li>
+            <li>Dans <strong>Paramètres</strong>, personnalisez votre profil, votre IA et votre voix. Utilisez le même compte Google sur vos autres appareils pour retrouver vos réglages, documents et favoris.</li>
+          </ol>
+          <p className="mt-4 text-[17px]" style={{ color: "var(--muted)" }}>Une connexion Internet est nécessaire pour vous connecter et utiliser l’IA ou les voix en ligne. Tel quel ne nécessite pas de clé IA.</p>
+        </section>
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/ask" className="btn btn-ask">Essayer Demandez-moi</Link>
@@ -225,17 +240,13 @@ function GuidePage() {
           title="Demandez-moi : posez votre question"
           description="Écrivez ou dictez une question. Invincible Voice répond à la première personne, en utilisant la présentation et les documents enregistrés dans vos paramètres."
           notice="Touchez le micro : Invincible Voice écoute votre interlocuteur"
-          image={askScreenshot}
+          image={askAsset.url}
           alt="Capture du mode Demandez-moi avec une question, une réponse bleue et les boutons d'action."
           accent="var(--ask)"
-          markers={[
-            { number: 1, x: "91%", y: "20%" },
-            { number: 2, x: "50%", y: "89%" },
-            { number: 3, x: "92%", y: "55%" },
-          ]}
+          markers={[]}
           tips={[
-            "Choisissez le français ou l'anglais, puis une réponse brève ou longue.",
-            "Écrivez votre question, utilisez un exemple ou dictez-la avec le micro, puis envoyez.",
+            "Choisissez Français, English ou Deutsch, puis Bref ou Long. L’IA répond dans la langue choisie ; Deutsch permet une réponse en allemand même à une question écrite en français.",
+            "Écrivez la question ou touchez le micro pour la dicter. Autorisez le micro, touchez-le à nouveau pour arrêter, vérifiez la transcription puis touchez Envoyer. Votre clé IA doit être enregistrée.",
             "La réponse apparaît en bleu : modifiez-la, écoutez-la, affichez-la en plein écran ou touchez l’étoile pour la garder en favori.",
           ]}
         />
@@ -244,18 +255,14 @@ function GuidePage() {
           number="02"
           title="Je veux te dire : préparez une phrase"
           description="Ce mode vous aide à faire une demande ou à exprimer un besoin. Vous gardez toujours la possibilité de modifier la phrase avant de la lire."
-          image={direScreenshot}
+          image={direAsset.url}
           alt="Capture du mode Je veux te dire avec une phrase orange et les boutons Plein écran, Éditer et Lire."
           accent="var(--say)"
-          markers={[
-            { number: 1, x: "92%", y: "20%" },
-            { number: 2, x: "50%", y: "89%" },
-            { number: 3, x: "94%", y: "52%" },
-          ]}
+          markers={[]}
           tips={[
-            "Tel quel conserve exactement vos mots. Améliorer formule une phrase à partir de mots-clés.",
+            "Tel quel conserve exactement vos mots, sans IA et sans traduction. Améliorer formule une phrase à partir de mots-clés avec votre IA. Choisissez Français, English ou Deutsch ; en allemand, Améliorer propose une phrase en allemand.",
             "Écrivez vos mots ou votre phrase dans le champ du bas, puis touchez Générer.",
-            "Vérifiez la phrase orange, modifiez-la si nécessaire, puis touchez Lire pour utiliser votre voix. L’étoile permet de la garder en favori.",
+            "Vérifiez la phrase orange, modifiez-la avec Éditer, puis touchez Lire. Stop interrompt la lecture. L’étoile garde une phrase en favori ; sélectionnez une ancienne phrase pour la réafficher.",
           ]}
         />
 
@@ -263,13 +270,10 @@ function GuidePage() {
           number="03"
           title="Affichez le texte pour communiquer"
           description="Plein écran affiche le texte dans votre sens de lecture. Le bouton dont le nom est écrit à l'envers retourne le texte pour la personne assise en face de vous."
-          image={fullscreenScreenshot}
+          image={fullscreenAsset.url}
           alt="Capture du plein écran retourné avec le texte à l'envers et les commandes de taille en haut."
           accent="var(--ink)"
-          markers={[
-            { number: 1, x: "76%", y: "5%" },
-            { number: 2, x: "50%", y: "52%" },
-          ]}
+          markers={[]}
           tips={[
             "Agrandissez ou réduisez le texte avec A+ et A−. La flèche change son orientation ; Fermer quitte l'affichage.",
             "Le texte retourné à 180° se lit facilement depuis l'autre côté de la table.",
@@ -305,7 +309,7 @@ function GuidePage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
               ["Votre présentation", "Indiquez qui vous êtes pour obtenir des réponses à la première personne."],
-              ["Votre voix", "Le premier service, Pocket TTS de Kyutai, est choisi par défaut : sans clé, le bouton Lire parle gratuitement sur votre appareil. La première lecture dans une langue télécharge environ 220 Mo, puis la voix fonctionne même sans connexion. Vous pouvez y créer votre propre voix avec 10 à 30 secondes d’enregistrement, qui reste sur l’appareil. Pour une voix en ligne, choisissez ElevenLabs ou Kyutai (Gradium) et renseignez votre clé et la voix utilisée ; avec Gradium, créez gratuitement votre voix avec un extrait de 10 secondes sur studio.gradium.ai."],
+              ["Votre voix", "Sans configuration de voix en ligne complète, Pocket TTS de Kyutai parle sur cet appareil. La première lecture dans une langue télécharge environ 220 Mo. Une voix personnelle créée sur l’appareil ne se retrouve pas automatiquement sur vos autres appareils. Pour Gradium ou ElevenLabs, suivez les étapes ci-dessous."],
               ["Vos documents", "Ajoutez des fichiers PDF, Word ou texte pour enrichir les réponses."],
             ].map(([title, text]) => (
               <div key={title} className="rounded-2xl p-5" style={{ background: "var(--white)" }}>
@@ -343,11 +347,48 @@ function GuidePage() {
             Vos favoris sont personnels et conservés sur votre compte Google, même après avoir fermé ou rechargé la page.
             Sur un autre appareil, connectez-vous avec le même compte pour les retrouver.
           </p>
+          <p className="mt-4 text-[18px] leading-relaxed">Les nouveaux favoris sont rangés dans <strong>Divers</strong>. Sous chaque phrase, touchez <strong>Urgence</strong>, <strong>Aides fréquentes</strong>, <strong>Loisirs</strong> ou <strong>Divers</strong> pour changer sa catégorie.</p>
+          <img src={favoritesAsset.url} alt="Une phrase favorite avec les quatre boutons de catégorie et les actions de lecture." width={350} height={400} loading="lazy" className="mt-6 h-auto w-full max-w-[350px] rounded-2xl border-2" />
           <p className="mt-3 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>
             Vous pouvez aussi sélectionner une phrase de l’historique dans Je veux te dire pour l’afficher, l’éditer, puis lui ajouter une étoile.
             Le favori conserve le texte au moment où vous l’ajoutez ; une modification ultérieure de la phrase d’origine ne change pas ce favori.
           </p>
           <Link to="/favoris" className="btn btn-primary mt-6">Retrouver mes phrases favorites</Link>
+        </section>
+
+        <section className="mt-16" aria-labelledby="guide-voices">
+          <p className="font-display text-[28px]" style={{ color: "var(--say)" }}>07</p>
+          <h2 id="guide-voices" className="font-display mt-2 text-[30px] sm:text-[40px]">Choisissez votre voix en ligne</h2>
+          <p className="mt-3 text-[18px] leading-relaxed" style={{ color: "var(--muted)" }}>Dans Paramètres → Ma voix, le choix du service reste en boutons. Les longues listes de voix tierces sont en menus déroulants pour garder une page courte.</p>
+          <div className="mt-7 grid gap-8 md:grid-cols-2">
+            <article className="rounded-[24px] border-[3px] p-5 sm:p-7">
+              <h3 className="font-display text-[26px]">Kyutai (Gradium)</h3>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 text-[17px] leading-relaxed">
+                <li>Choisissez Kyutai (Gradium), collez votre clé Gradium, puis touchez Enregistrer en bas de la page.</li>
+                <li>Dans Voix du catalogue Gradium, ouvrez la liste et choisissez une voix. Vos voix personnelles restent en boutons sous Mes voix.</li>
+                <li>Vous pouvez toucher Créer ma voix, enregistrer un extrait d’au moins 10 secondes ou choisir un ancien fichier, indiquer la langue et confirmer l’accord de la personne enregistrée.</li>
+                <li>Après un choix de voix du catalogue, touchez Enregistrer, puis essayez Lire dans une discussion.</li>
+              </ol>
+              <img src={gradiumAsset.url} alt="Paramètres Gradium : clé, boutons Mes voix et liste déroulante du catalogue." width={350} height={730} loading="lazy" className="mx-auto mt-6 h-auto w-full max-w-[350px]" />
+            </article>
+            <article className="rounded-[24px] border-[3px] p-5 sm:p-7">
+              <h3 className="font-display text-[26px]">ElevenLabs</h3>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 text-[17px] leading-relaxed">
+                <li>Choisissez ElevenLabs, collez votre clé ElevenLabs, puis touchez Enregistrer.</li>
+                <li>Ouvrez Ma voix ElevenLabs et choisissez parmi les voix disponibles avec votre compte. L’identifiant est rempli automatiquement.</li>
+                <li>Si votre voix n’apparaît pas, vous pouvez coller son identifiant dans Identifiant de ma voix. Touchez Enregistrer puis essayez Lire.</li>
+                <li>Si la liste ne se charge pas, vérifiez la clé et son autorisation Voices Read, puis touchez Réessayer les voix ElevenLabs.</li>
+              </ol>
+              <img src={elevenlabsAsset.url} alt="Paramètres ElevenLabs : clé, liste déroulante des voix et identifiant automatique." width={350} height={625} loading="lazy" className="mx-auto mt-6 h-auto w-full max-w-[350px]" />
+            </article>
+          </div>
+          <p className="mt-5 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>Après l’enregistrement, le champ de clé se vide : la mention « enregistrée » confirme qu’une clé est conservée. Ne partagez jamais une clé par message ou capture d’écran. Les voix en ligne dépendent des permissions et limites de votre compte fournisseur.</p>
+        </section>
+
+        <section className="mt-16 rounded-[24px] border-[3px] p-6 sm:p-8" aria-labelledby="guide-access">
+          <h2 id="guide-access" className="font-display text-[30px]">Boutons visibles et commande oculaire</h2>
+          <p className="mt-4 text-[18px] leading-relaxed">Les langues, les modes, les services et les catégories de favoris se choisissent avec de grands boutons ; une coche signale le choix actif. Seuls les catalogues de voix tierces dans les paramètres utilisent des listes déroulantes.</p>
+          <p className="mt-3 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>L’utilisation n’a pas été validée avec un matériel de commande oculaire réel. Si certaines actions vous bloquent avec votre commande oculaire, dites-le-moi et je modifierai l’application pour faciliter votre utilisation.</p>
         </section>
       </main>
     </div>

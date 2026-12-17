@@ -27,7 +27,7 @@ export function AiApiOverview() {
       <p><strong>À quoi sert l’API ?</strong> C’est le lien qui permet à Invincible Voice de demander à Claude, ChatGPT ou Mistral de rédiger un texte pour vous, sans ouvrir leur application. Un seul de ces services suffit.</p>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>« Demandez-moi » et « Améliorer » utilisent votre IA.</strong> Votre question ou vos mots, ainsi que la présentation et les documents utiles à la réponse, sont transmis au service choisi.</li>
-        <li><strong>« Tel quel » n’utilise pas l’IA.</strong> Il conserve vos mots. Le bouton « Lire » fait appel à votre service de voix, Kyutai (Gradium) ou ElevenLabs, avec une clé et un compte distincts.</li>
+        <li><strong>« Tel quel » n’utilise pas l’IA.</strong> Il conserve vos mots. Le bouton « Lire » utilise Pocket TTS sur l’appareil, sans clé, ou votre voix Kyutai (Gradium) ou ElevenLabs si vous l’avez configurée avec sa propre clé.</li>
       </ul>
       <p><strong>Qu’est-ce qu’une clé API ?</strong> C’est un code secret créé sur le site du fournisseur. Il autorise l’application à utiliser votre compte API. Ce n’est ni votre mot de passe, ni votre adresse e-mail. Gardez-le privé et ne l’envoyez pas dans un message ou une capture d’écran.</p>
       <p><strong>Qui paie ?</strong> L’utilisation de l’IA dépend de votre compte API, pas simplement de votre abonnement à l’application de discussion. Les frais éventuels sont facturés par le fournisseur selon la quantité de texte envoyée et reçue, y compris les documents. Consultez ses tarifs, son solde et ses limites avant de commencer.</p>
