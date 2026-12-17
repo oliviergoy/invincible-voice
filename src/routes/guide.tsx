@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppHeader } from "@/components/Brand";
 import { AiApiGuide } from "@/components/AiApiHelp";
-import askAsset from "@/assets/guide/ask-20261217.png.asset.json";
-import direAsset from "@/assets/guide/dire-20261217.png.asset.json";
-import fullscreenAsset from "@/assets/guide/plein-ecran-20261217.png.asset.json";
-import gradiumAsset from "@/assets/guide/gradium-20261217.png.asset.json";
-import elevenlabsAsset from "@/assets/guide/elevenlabs-20261217.png.asset.json";
-import favoritesAsset from "@/assets/guide/favoris-20261217.png.asset.json";
+import askAsset from "@/assets/guide/ask-ipad-20261217.png.asset.json";
+import direAsset from "@/assets/guide/dire-ipad-20261217.png.asset.json";
+import fullscreenAsset from "@/assets/guide/plein-ecran-ipad-20261217.png.asset.json";
+import gradiumAsset from "@/assets/guide/gradium-ipad-20261217.png.asset.json";
+import elevenlabsAsset from "@/assets/guide/elevenlabs-ipad-20261217.png.asset.json";
+import favoritesAsset from "@/assets/guide/favoris-ipad-20261217.png.asset.json";
 
 export const Route = createFileRoute("/guide")({
   staticData: { sitemap: true },
@@ -164,9 +164,9 @@ function IllustratedStep({
 
       {notice ? <MicNotice text={notice} /> : null}
 
-      <figure className="mt-7 grid items-start gap-7 sm:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-        <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-[24px] border-[3px]" style={{ background: "var(--white)" }}>
-          <img src={image} alt={alt} width={390} height={1100} className="block h-auto w-full" loading="lazy" />
+      <figure className="mt-7 grid items-start gap-7 md:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
+        <div className="relative mx-auto w-full max-w-[440px] overflow-hidden rounded-[24px]" style={{ background: "var(--white)" }}>
+          <img src={image} alt={alt} width={868} height={1228} className="block h-auto w-full" loading="lazy" />
           {markers.map((marker) => (
             <span
               key={marker.number}
@@ -210,14 +210,14 @@ function GuidePage() {
               Retrouvez aussi vos phrases préférées dans l’onglet Favoris. Ce guide V2 vous accompagne du premier essai aux réglages de votre voix.
             </p>
           </div>
-          <a href="/guide-invincible-voice.pdf?v=20261217-v2" download="guide-invincible-voice.pdf" className="btn btn-secondary">
+          <a href="/guide-invincible-voice.pdf?v=20261217-ipad" download="guide-invincible-voice.pdf" className="btn btn-secondary">
             Télécharger le PDF
           </a>
         </div>
 
         <DeviceBand />
         <MicNotice text="Touchez le micro : Invincible Voice écoute votre interlocuteur" />
-        <p className="mt-4 text-[15px]" style={{ color: "var(--muted)" }}>Mise à jour du 17 décembre 2026. Les captures utilisent des exemples fictifs.</p>
+        <p className="mt-4 text-[15px]" style={{ color: "var(--muted)" }}>Mise à jour du 17 décembre 2026. Les illustrations montrent l’application sur iPad avec des exemples fictifs.</p>
 
         <section className="mt-8 rounded-[24px] border-[3px] p-6 sm:p-8" aria-labelledby="guide-start">
           <h2 id="guide-start" className="font-display text-[30px]">Commencez en trois étapes</h2>
@@ -241,7 +241,7 @@ function GuidePage() {
           description="Écrivez ou dictez une question. Invincible Voice répond à la première personne, en utilisant la présentation et les documents enregistrés dans vos paramètres."
           notice="Touchez le micro : Invincible Voice écoute votre interlocuteur"
           image={askAsset.url}
-          alt="Capture du mode Demandez-moi avec une question, une réponse bleue et les boutons d'action."
+          alt="Vue sur iPad du mode Demandez-moi avec une question, une réponse bleue et les boutons d'action."
           accent="var(--ask)"
           markers={[]}
           tips={[
@@ -256,7 +256,7 @@ function GuidePage() {
           title="Je veux te dire : préparez une phrase"
           description="Ce mode vous aide à faire une demande ou à exprimer un besoin. Vous gardez toujours la possibilité de modifier la phrase avant de la lire."
           image={direAsset.url}
-          alt="Capture du mode Je veux te dire avec une phrase orange et les boutons Plein écran, Éditer et Lire."
+          alt="Vue sur iPad du mode Je veux te dire avec une phrase orange et les boutons Plein écran, Éditer et Lire."
           accent="var(--say)"
           markers={[]}
           tips={[
@@ -271,7 +271,7 @@ function GuidePage() {
           title="Affichez le texte pour communiquer"
           description="Plein écran affiche le texte dans votre sens de lecture. Le bouton dont le nom est écrit à l'envers retourne le texte pour la personne assise en face de vous."
           image={fullscreenAsset.url}
-          alt="Capture du plein écran retourné avec le texte à l'envers et les commandes de taille en haut."
+          alt="Vue sur iPad du plein écran retourné avec le texte à l'envers et les commandes de taille en haut."
           accent="var(--ink)"
           markers={[]}
           tips={[
@@ -348,7 +348,7 @@ function GuidePage() {
             Sur un autre appareil, connectez-vous avec le même compte pour les retrouver.
           </p>
           <p className="mt-4 text-[18px] leading-relaxed">Les nouveaux favoris sont rangés dans <strong>Divers</strong>. Sous chaque phrase, touchez <strong>Urgence</strong>, <strong>Aides fréquentes</strong>, <strong>Loisirs</strong> ou <strong>Divers</strong> pour changer sa catégorie.</p>
-          <img src={favoritesAsset.url} alt="Une phrase favorite avec les quatre boutons de catégorie et les actions de lecture." width={350} height={400} loading="lazy" className="mt-6 h-auto w-full max-w-[350px] rounded-2xl border-2" />
+          <img src={favoritesAsset.url} alt="Vue sur iPad : une phrase favorite avec les quatre boutons de catégorie et les actions de lecture." width={868} height={1228} loading="lazy" className="mt-6 h-auto w-full max-w-[440px] rounded-2xl" />
           <p className="mt-3 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>
             Vous pouvez aussi sélectionner une phrase de l’historique dans Je veux te dire pour l’afficher, l’éditer, puis lui ajouter une étoile.
             Le favori conserve le texte au moment où vous l’ajoutez ; une modification ultérieure de la phrase d’origine ne change pas ce favori.
@@ -369,7 +369,7 @@ function GuidePage() {
                 <li>Vous pouvez toucher Créer ma voix, enregistrer un extrait d’au moins 10 secondes ou choisir un ancien fichier, indiquer la langue et confirmer l’accord de la personne enregistrée.</li>
                 <li>Après un choix de voix du catalogue, touchez Enregistrer, puis essayez Lire dans une discussion.</li>
               </ol>
-              <img src={gradiumAsset.url} alt="Paramètres Gradium : clé, boutons Mes voix et liste déroulante du catalogue." width={350} height={730} loading="lazy" className="mx-auto mt-6 h-auto w-full max-w-[350px]" />
+              <img src={gradiumAsset.url} alt="Vue sur iPad des paramètres Gradium : clé, boutons Mes voix et liste déroulante du catalogue." width={868} height={1228} loading="lazy" className="mx-auto mt-6 h-auto w-full max-w-[440px]" />
             </article>
             <article className="rounded-[24px] border-[3px] p-5 sm:p-7">
               <h3 className="font-display text-[26px]">ElevenLabs</h3>
@@ -379,7 +379,7 @@ function GuidePage() {
                 <li>Si votre voix n’apparaît pas, vous pouvez coller son identifiant dans Identifiant de ma voix. Touchez Enregistrer puis essayez Lire.</li>
                 <li>Si la liste ne se charge pas, vérifiez la clé et son autorisation Voices Read, puis touchez Réessayer les voix ElevenLabs.</li>
               </ol>
-              <img src={elevenlabsAsset.url} alt="Paramètres ElevenLabs : clé, liste déroulante des voix et identifiant automatique." width={350} height={625} loading="lazy" className="mx-auto mt-6 h-auto w-full max-w-[350px]" />
+              <img src={elevenlabsAsset.url} alt="Vue sur iPad des paramètres ElevenLabs : clé, liste déroulante des voix et identifiant automatique." width={868} height={1228} loading="lazy" className="mx-auto mt-6 h-auto w-full max-w-[440px]" />
             </article>
           </div>
           <p className="mt-5 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>Après l’enregistrement, le champ de clé se vide : la mention « enregistrée » confirme qu’une clé est conservée. Ne partagez jamais une clé par message ou capture d’écran. Les voix en ligne dépendent des permissions et limites de votre compte fournisseur.</p>

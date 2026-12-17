@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Remplacer les illustrations du guide et de son PDF de 12 pages par des vues iPad ; page, images et téléchargement vérifiés.
+
 - [x] Refaire le guide en ligne et le PDF de 12 pages avec captures actuelles, voix Gradium/ElevenLabs, allemand, favoris et démarrage ; téléphone, illustrations et téléchargement vérifiés.
 
 - [x] Remettre le catalogue Gradium en menu compact et ajouter les voix ElevenLabs en liste déroulante ; choix, enregistrement simulé, erreurs, protection et téléphone vérifiés (catalogues simulés).
