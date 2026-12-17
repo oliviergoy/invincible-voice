@@ -17,6 +17,7 @@ import { Route as GuideRouteImport } from './routes/guide'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiElevenlabsVoicesRouteImport } from './routes/api/elevenlabs-voices'
 import { Route as ApiExpandRouteImport } from './routes/api/expand'
 import { Route as ApiGradiumVoicesRouteImport } from './routes/api/gradium-voices'
 import { Route as ApiPocketTtsRouteImport } from './routes/api/pocket-tts'
@@ -64,6 +65,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiElevenlabsVoicesRoute = ApiElevenlabsVoicesRouteImport.update({
+  id: '/api/elevenlabs-voices',
+  path: '/api/elevenlabs-voices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiExpandRoute = ApiExpandRouteImport.update({
   id: '/api/expand',
   path: '/api/expand',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/parametres': typeof ParametresRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/parametres'
     | '/sitemap.xml'
     | '/api/chat'
+    | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
     | '/api/pocket-tts'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/parametres'
     | '/sitemap.xml'
     | '/api/chat'
+    | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
     | '/api/pocket-tts'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/parametres'
     | '/sitemap.xml'
     | '/api/chat'
+    | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
     | '/api/pocket-tts'
@@ -204,6 +216,7 @@ export interface RootRouteChildren {
   ParametresRoute: typeof ParametresRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiElevenlabsVoicesRoute: typeof ApiElevenlabsVoicesRoute
   ApiExpandRoute: typeof ApiExpandRoute
   ApiGradiumVoicesRoute: typeof ApiGradiumVoicesRoute
   ApiPocketTtsRoute: typeof ApiPocketTtsRoute
@@ -270,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/elevenlabs-voices': {
+      id: '/api/elevenlabs-voices'
+      path: '/api/elevenlabs-voices'
+      fullPath: '/api/elevenlabs-voices'
+      preLoaderRoute: typeof ApiElevenlabsVoicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/expand': {
       id: '/api/expand'
       path: '/api/expand'
@@ -324,6 +344,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParametresRoute: ParametresRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiElevenlabsVoicesRoute: ApiElevenlabsVoicesRoute,
   ApiExpandRoute: ApiExpandRoute,
   ApiGradiumVoicesRoute: ApiGradiumVoicesRoute,
   ApiPocketTtsRoute: ApiPocketTtsRoute,

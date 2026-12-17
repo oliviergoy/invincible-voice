@@ -64,6 +64,45 @@ export async function listGradiumVoices(
 
 export const GRADIUM_VOICE_LANGUAGES = ["fr", "en", "de", "es", "pt"];
 
+/** Only voices accessible with this account's key; never a shared, cross-account cache. */
+export async function listElevenLabsVoices(key: string): Promise<
+  { voices: LibraryVoice[] } | { error: string; status: number }
+> {
+  const voices = new Map<string, LibraryVoice>();
+  const seenTokens = new Set<string>();
+  let token: string | null = null;
+  try {
+    for (let page = 0; page < 100; page++) {
+      const url = new URL("https://api.elevenlabs.io/v2/voices");
+      url.searchParams.set("page_size", "100");
+      if (token) url.searchParams.set("next_page_token", token);
+      const response = await fetch(url, { headers: { "xi-api-key": key } });
+      if (response.status === 401) return { error: "invalid_key", status: 400 };
+      if (response.status === 403) return { error: "missing_permission", status: 400 };
+      if (!response.ok) return { error: "upstream_error", status: 502 };
+      const data = await response.json() as {
+        voices: Array<{ voice_id: string; name: string; description?: string | null; labels?: { language?: string }; category?: string }>;
+        has_more: boolean;
+        next_page_token?: string | null;
+      };
+      for (const voice of data.voices) {
+        voices.set(voice.voice_id, {
+          id: voice.voice_id, name: voice.name, description: voice.description ?? null,
+          language: voice.labels?.language ?? null,
+          own: voice.category === "cloned" || voice.category === "professional" || voice.category === "generated",
+        });
+      }
+      if (!data.has_more) return { voices: [...voices.values()] };
+      token = data.next_page_token ?? null;
+      if (!token || seenTokens.has(token)) return { error: "upstream_error", status: 502 };
+      seenTokens.add(token);
+    }
+  } catch {
+    return { error: "upstream_error", status: 502 };
+  }
+  return { error: "upstream_error", status: 502 };
+}
+
 /** Gradium answers 201 even when it cannot read the audio: success is a non-null uid. */
 export async function createGradiumVoice(
   key: string,

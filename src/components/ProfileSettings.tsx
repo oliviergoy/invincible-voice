@@ -178,7 +178,10 @@ export function ProfileSettings() {
       return;
     }
     if (aiKey.trim()) setHasAiKey(true);
-    if (elKey.trim()) setHasElKey(true);
+    if (elKey.trim()) {
+      setHasElKey(true);
+      setLibraryVersion((n) => n + 1);
+    }
     if (gradiumKey.trim()) {
       setHasGradiumKey(true);
       setLibraryVersion((n) => n + 1);
@@ -326,9 +329,15 @@ export function ProfileSettings() {
                 onChange={(e) => setElKey(e.target.value)}
               />
             </Field>
+            <ElevenLabsVoicePicker
+              hasKey={hasElKey}
+              version={libraryVersion}
+              value={form.voice_id}
+              onChange={(id) => set("voice_id", id)}
+            />
             <Field
               label="Identifiant de ma voix"
-              hint="Dans ElevenLabs, rubrique Voices : ouvrez votre voix et copiez son ID."
+              hint="Rempli automatiquement quand vous choisissez une voix. Vous pouvez aussi coller un ID depuis ElevenLabs, rubrique Voices."
             >
               <input
                 className={inputClass}
@@ -354,6 +363,41 @@ export function ProfileSettings() {
       </div>
     </div>
   );
+}
+
+function ElevenLabsVoicePicker({ hasKey, version, value, onChange }: {
+  hasKey: boolean; version: number; value: string; onChange: (id: string) => void;
+}) {
+  const [voices, setVoices] = useState<LibraryVoice[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!hasKey) return;
+    let cancelled = false;
+    setVoices(null);
+    setError(null);
+    void authFetch("/api/elevenlabs-voices").then(async (response) => {
+      const data = await response.json() as { voices?: LibraryVoice[]; error?: string };
+      if (!response.ok || !data.voices) throw new Error(data.error);
+      if (!cancelled) setVoices(data.voices);
+    }).catch((err: unknown) => {
+      if (!cancelled) setError(err instanceof Error && err.message === "missing_permission"
+        ? "Votre clé ElevenLabs doit autoriser la lecture des voix (Voices Read)."
+        : "Impossible de charger les voix ElevenLabs. Vérifiez votre clé et réessayez.");
+    });
+    return () => { cancelled = true; };
+  }, [hasKey, version, retry]);
+  if (!hasKey) return <p className="text-[15px]" style={{ color: "var(--muted)" }}>Enregistrez votre clé pour choisir une voix ElevenLabs.</p>;
+  if (error) return <div className="space-y-2"><p role="alert" className="text-[15px]" style={{ color: "var(--say)" }}>{error}</p><button type="button" className="btn btn-secondary" onClick={() => setRetry((n) => n + 1)}>Réessayer les voix ElevenLabs</button></div>;
+  if (!voices) return <p className="text-[15px]" style={{ color: "var(--muted)" }}>Chargement des voix ElevenLabs…</p>;
+  const selected = voices.find((voice) => voice.id === value);
+  return <Field label="Ma voix ElevenLabs" hint={selected?.description ?? (voices.length ? "Les voix disponibles avec votre compte ElevenLabs." : "Aucune voix disponible. Ajoutez une voix dans votre compte ElevenLabs, ou collez son identifiant ci-dessous.")}>
+    <select className={`${inputClass} min-h-[48px] w-full min-w-0 max-w-full`} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">Choisir une voix ElevenLabs</option>
+      {value && !selected && <option value={value}>Voix enregistrée ({value})</option>}
+      {voices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}</option>)}
+    </select>
+  </Field>;
 }
 
 function GradiumVoicePicker({
@@ -398,17 +442,31 @@ function GradiumVoicePicker({
       }
     >
       <div className="space-y-4">
-        {groupVoices(library).map(([label, voices]) => (
-          <div key={label}>
-            <h3 className="mb-2 text-[15px] font-medium" style={muted}>{label}</h3>
+        {library.some((voice) => voice.own) && (
+          <div>
+            <h3 className="mb-2 text-[15px] font-medium" style={muted}>Mes voix</h3>
             <PillGroup
-              label={`${label} : choix de ma voix`}
-              options={voices.map((voice) => ({ value: voice.id, label: voice.name }))}
+              label="Mes voix : choix de ma voix"
+              options={library.filter((voice) => voice.own).map((voice) => ({ value: voice.id, label: voice.name }))}
               value={selected ? value : ""}
               onChange={onChange}
             />
           </div>
-        ))}
+        )}
+        <Field label="Voix du catalogue Gradium">
+          <select
+            className={`${inputClass} min-h-[48px] w-full min-w-0 max-w-full`}
+            value={selected && !selected.own ? value : ""}
+            onChange={(e) => { if (e.target.value) onChange(e.target.value); }}
+          >
+            <option value="">Choisir une voix du catalogue</option>
+            {groupVoices(library.filter((voice) => !voice.own)).map(([label, voices]) => (
+              <optgroup key={label} label={label}>
+                {voices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </Field>
       </div>
     </ChoiceField>
   );
