@@ -210,7 +210,7 @@ function GuidePage() {
               Retrouvez aussi vos phrases préférées dans l’onglet Favoris. Ce guide V2 vous accompagne du premier essai aux réglages de votre voix.
             </p>
           </div>
-          <a href="/guide-invincible-voice.pdf?v=20261217-ipad" download="guide-invincible-voice.pdf" className="btn btn-secondary">
+          <a href="/guide-invincible-voice.pdf?v=20261217-ai5" download="guide-invincible-voice.pdf" className="btn btn-secondary">
             Télécharger le PDF
           </a>
         </div>

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Ajouter Gemini (Google) et DeepSeek avec clés personnelles, aide, tests des requêtes et guide PDF de 13 pages ; choix, enregistrement simulé, téléphone et téléchargement vérifiés.
+
 - [x] Remplacer les illustrations du guide et de son PDF de 12 pages par des vues iPad ; page, images et téléchargement vérifiés.
 
 - [x] Refaire le guide en ligne et le PDF de 12 pages avec captures actuelles, voix Gradium/ElevenLabs, allemand, favoris et démarrage ; téléphone, illustrations et téléchargement vérifiés.

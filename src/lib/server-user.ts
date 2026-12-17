@@ -47,7 +47,9 @@ export async function getUserContext(
 /** Names the failures the user can fix themselves: a refused key, an account without an API plan, or without credit. */
 export function aiFailure(provider: string, status: number, body: string) {
   console.error(`${provider} error`, status, body);
-  if (status === 401) return { error: "ai_key_rejected", status: 400 };
+  if (status === 401 || /API key not valid|API_KEY_INVALID|invalid api key|incorrect api key/i.test(body)) {
+    return { error: "ai_key_rejected", status: 400 };
+  }
   // A valid key on an account with no API plan yet (Mistral answers 402 or 403 with these codes).
   if (/subscription|tier_not_allowed|no_api_budget/i.test(body)) return { error: "ai_no_plan", status: 400 };
   if (status === 402 || status === 429 || /credit|quota|billing/i.test(body)) return { error: "ai_no_credit", status: 400 };
@@ -71,7 +73,21 @@ export function mistralText(content: unknown): string {
     .trim();
 }
 
-/** Calls the user's own Claude, ChatGPT or Mistral key. */
+/** Keeps Gemini's visible answer and drops any optional thought summaries. */
+export function geminiText(content: unknown): string {
+  if (!content || typeof content !== "object") return "";
+  const parts = (content as { parts?: unknown }).parts;
+  if (!Array.isArray(parts)) return "";
+  return parts
+    .map((part: unknown) => {
+      const p = part as { text?: unknown; thought?: unknown } | null;
+      return p && p.thought !== true && typeof p.text === "string" ? p.text : "";
+    })
+    .join("")
+    .trim();
+}
+
+/** Calls the user's own Claude, ChatGPT, Mistral, Gemini or DeepSeek key. */
 export async function callUserAI(
   settings: UserSettings | null,
   system: string,
@@ -123,6 +139,49 @@ export async function callUserAI(
     });
     if (!r.ok) {
       return aiFailure("OpenAI", r.status, await r.text());
+    }
+    const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    return { text: (d.choices?.[0]?.message?.content ?? "").trim() };
+  }
+
+  if (settings?.ai_provider === "gemini") {
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      {
+        method: "POST",
+        headers: { "x-goog-api-key": aiKey, "content-type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: messages.map((message) => ({
+            role: message.role === "assistant" ? "model" : "user",
+            parts: [{ text: message.content }],
+          })),
+          generationConfig: {
+            maxOutputTokens: maxTokens * 4,
+            thinkingConfig: { thinkingLevel: "low" },
+          },
+        }),
+      },
+    );
+    if (!r.ok) {
+      return aiFailure("Gemini", r.status, await r.text());
+    }
+    const d = (await r.json()) as { candidates?: Array<{ content?: unknown }> };
+    return { text: geminiText(d.candidates?.[0]?.content) };
+  }
+
+  if (settings?.ai_provider === "deepseek") {
+    const r = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "deepseek-flash",
+        max_tokens: maxTokens * 4,
+        messages: [{ role: "system", content: system }, ...messages],
+      }),
+    });
+    if (!r.ok) {
+      return aiFailure("DeepSeek", r.status, await r.text());
     }
     const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
     return { text: (d.choices?.[0]?.message?.content ?? "").trim() };

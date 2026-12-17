@@ -49,7 +49,7 @@ async def main():
             else:
                 body = route.request.post_data_json
                 row = body[0] if isinstance(body, list) else body
-                saved.update({key: row[key] for key in ['voice_id', 'voice_provider']})
+                saved.update({key: row[key] for key in ['voice_id', 'voice_provider', 'ai_provider']})
                 await route.fulfill(status=201, json=[])
         await page.route('**/rest/v1/user_settings*', settings)
         await page.route('**/api/elevenlabs-voices', lambda route: route.fulfill(json={'voices': [
@@ -58,16 +58,26 @@ async def main():
         ]}))
         try:
             await page.goto('http://localhost:8080/parametres', wait_until='domcontentloaded')
-            await expect(page.get_by_role('heading', name='Paramètres', exact=True)).to_be_visible()
             await expect(page.get_by_role('button', name='Enregistrer', exact=True)).to_be_visible()
-            print('Paramètres chargés OK')
+            await expect(page.get_by_role('heading', name='Paramètres', exact=True)).to_be_visible()
+            await expect(page.get_by_label('Mon prénom et nom', exact=True)).not_to_have_value('')
+            print('Paramètres et réglages enregistrés chargés OK')
 
             ai_group = page.get_by_role('group', name='Service d’IA', exact=True)
             await ai_group.get_by_role('button', name='ChatGPT (OpenAI)', exact=True).click()
             await expect(ai_group.get_by_role('button', name='ChatGPT (OpenAI)', exact=True)).to_have_attribute('aria-pressed', 'true')
             await ai_group.get_by_role('button', name='Le Chat (Mistral)', exact=True).click()
             await expect(ai_group.get_by_role('button', name='Le Chat (Mistral)', exact=True)).to_have_attribute('aria-pressed', 'true')
-            print('Choix visible du service IA OK')
+            await ai_group.get_by_role('button', name='Gemini (Google)', exact=True).click()
+            await expect(ai_group.get_by_role('button', name='Gemini (Google)', exact=True)).to_have_attribute('aria-pressed', 'true')
+            await expect(page.get_by_role('heading', name='Connecter Gemini (Google)', exact=True)).to_be_visible()
+            await expect(page.get_by_role('link', name='aistudio.google.com', exact=True)).to_have_attribute('href', 'https://aistudio.google.com/api-keys')
+            await ai_group.get_by_role('button', name='DeepSeek', exact=True).click()
+            await expect(ai_group.get_by_role('button', name='DeepSeek', exact=True)).to_have_attribute('aria-pressed', 'true')
+            await expect(page.get_by_role('heading', name='Connecter DeepSeek', exact=True)).to_be_visible()
+            await expect(page.get_by_role('link', name='platform.deepseek.com', exact=True)).to_have_attribute('href', 'https://platform.deepseek.com/api_keys')
+            await expect(ai_group.get_by_role('button')).to_have_count(5)
+            print('Choix visibles des cinq services IA et consignes associées OK')
 
             voice_group = page.get_by_role('group', name='Service de voix', exact=True)
             await voice_group.get_by_role('button', name='Kyutai (Gradium)', exact=True).click()
@@ -111,7 +121,8 @@ async def main():
             assert saved['voice_id'] == 'el-long'
             await page.reload(wait_until='domcontentloaded')
             await expect(eleven).to_have_value('el-long')
-            print('Choix restauré après enregistrement simulé et rechargement OK')
+            await expect(ai_group.get_by_role('button', name='DeepSeek', exact=True)).to_have_attribute('aria-pressed', 'true')
+            print('Voix et service IA restaurés après enregistrement simulé et rechargement OK')
 
             await page.route('**/api/elevenlabs-voices', lambda route: route.fulfill(status=400, json={'error': 'missing_permission'}))
             await voice_group.get_by_role('button', name='Kyutai (Gradium)', exact=True).click()

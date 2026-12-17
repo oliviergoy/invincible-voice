@@ -1,6 +1,18 @@
-type Provider = "anthropic" | "openai" | "mistral";
+export type AiProvider = "anthropic" | "openai" | "mistral" | "gemini" | "deepseek";
 
-const PROVIDERS: Record<Provider, { name: string; url: string; site: string; billing: string }> = {
+export const AI_PROVIDER_OPTIONS: Array<{ value: AiProvider; label: string }> = [
+  { value: "anthropic", label: "Claude (Anthropic)" },
+  { value: "openai", label: "ChatGPT (OpenAI)" },
+  { value: "mistral", label: "Le Chat (Mistral)" },
+  { value: "gemini", label: "Gemini (Google)" },
+  { value: "deepseek", label: "DeepSeek" },
+];
+
+export function isAiProvider(value: string): value is AiProvider {
+  return AI_PROVIDER_OPTIONS.some((option) => option.value === value);
+}
+
+const PROVIDERS: Record<AiProvider, { name: string; url: string; site: string; billing: string }> = {
   anthropic: {
     name: "Claude (Anthropic)",
     url: "https://console.anthropic.com/",
@@ -19,12 +31,24 @@ const PROVIDERS: Record<Provider, { name: string; url: string; site: string; bil
     site: "console.mistral.ai",
     billing: "Mistral ne propose plus d’accès gratuit pour l’API : la formule « Gratuit » ne permet pas de générer des réponses. Dans Facturation, ajoutez une carte bancaire puis du crédit (quelques euros suffisent). Dans Abonnement, activez ensuite « API Pay-As-You-Go » et attendez deux à trois minutes. Un abonnement Le Chat ne remplace pas l’accès API.",
   },
+  gemini: {
+    name: "Gemini (Google)",
+    url: "https://aistudio.google.com/api-keys",
+    site: "aistudio.google.com",
+    billing: "Dans Google AI Studio, vérifiez le projet associé à votre clé, vos limites d’utilisation et votre facturation. Une offre gratuite existe pour certains modèles dans certaines limites. Une nouvelle clé peut mettre environ une minute à devenir active. L’utilisation de Gemini sur le web ne remplace pas l’accès API.",
+  },
+  deepseek: {
+    name: "DeepSeek",
+    url: "https://platform.deepseek.com/api_keys",
+    site: "platform.deepseek.com",
+    billing: "Dans la console DeepSeek, consultez Balance (solde), Pricing (tarifs) et votre consommation. Ajoutez du crédit API si nécessaire. L’utilisation de DeepSeek sur le web ou dans son application ne remplace pas le crédit API.",
+  },
 };
 
 export function AiApiOverview() {
   return (
     <div className="space-y-4 text-[17px] leading-relaxed">
-      <p><strong>À quoi sert l’API ?</strong> C’est le lien qui permet à Invincible Voice de demander à Claude, ChatGPT ou Mistral de rédiger un texte pour vous, sans ouvrir leur application. Un seul de ces services suffit.</p>
+      <p><strong>À quoi sert l’API ?</strong> C’est le lien qui permet à Invincible Voice de demander à Claude, ChatGPT, Mistral, Gemini ou DeepSeek de rédiger un texte pour vous, sans ouvrir leur application. Un seul de ces services suffit.</p>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>« Demandez-moi » et « Améliorer » utilisent votre IA.</strong> Votre question ou vos mots, ainsi que la présentation et les documents utiles à la réponse, sont transmis au service choisi.</li>
         <li><strong>« Tel quel » n’utilise pas l’IA.</strong> Il conserve vos mots. Le bouton « Lire » utilise Pocket TTS sur l’appareil, sans clé, ou votre voix Kyutai (Gradium) ou ElevenLabs si vous l’avez configurée avec sa propre clé.</li>
@@ -35,7 +59,7 @@ export function AiApiOverview() {
   );
 }
 
-export function AiProviderSetup({ provider }: { provider: Provider }) {
+export function AiProviderSetup({ provider }: { provider: AiProvider }) {
   const info = PROVIDERS[provider];
   return (
     <div className="space-y-3 text-[17px] leading-relaxed">
@@ -46,7 +70,7 @@ export function AiProviderSetup({ provider }: { provider: Provider }) {
         <li>Dans API Keys (clés API), créez une nouvelle clé et copiez-la immédiatement. Elle peut ne plus être visible ensuite.</li>
         <li>Dans Invincible Voice, choisissez <strong>{info.name}</strong> dans « Service », collez cette clé dans « Ma clé », puis touchez <strong>« Enregistrer » en bas de la page</strong>.</li>
       </ol>
-      <p className="text-muted">Si vous changez de service, collez aussi une nouvelle clé créée chez ce fournisseur : une clé OpenAI ne fonctionne pas avec Claude ou Mistral.</p>
+      <p className="text-muted">Si vous changez de service, collez aussi une nouvelle clé créée chez ce fournisseur : une clé d’un service ne fonctionne pas avec les quatre autres.</p>
     </div>
   );
 }
@@ -73,6 +97,8 @@ export function AiApiGuide() {
       <AiProviderSetup provider="mistral" />
       <AiProviderSetup provider="openai" />
       <AiProviderSetup provider="anthropic" />
+      <AiProviderSetup provider="gemini" />
+      <AiProviderSetup provider="deepseek" />
       <AiApiTroubleshooting />
     </div>
   );

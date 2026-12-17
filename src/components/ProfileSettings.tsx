@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { authFetch } from "@/lib/auth-fetch";
 import { recordWav } from "@/lib/record-wav";
-import { AiApiOverview, AiProviderSetup, AiApiTroubleshooting } from "@/components/AiApiHelp";
+import {
+  AI_PROVIDER_OPTIONS,
+  AiApiOverview,
+  AiProviderSetup,
+  AiApiTroubleshooting,
+  isAiProvider,
+} from "@/components/AiApiHelp";
 import { POCKET_DOWNLOAD_MB } from "@/lib/pocket-tts/models";
 import { PillGroup } from "@/components/Brand";
 
@@ -237,14 +243,10 @@ export function ProfileSettings() {
             label="Service d’IA"
             value={form.ai_provider}
             onChange={(value) => set("ai_provider", value)}
-            options={[
-              { value: "anthropic", label: "Claude (Anthropic)" },
-              { value: "openai", label: "ChatGPT (OpenAI)" },
-              { value: "mistral", label: "Le Chat (Mistral)" },
-            ]}
+            options={AI_PROVIDER_OPTIONS}
           />
         </ChoiceField>
-        <AiProviderSetup provider={form.ai_provider === "openai" ? "openai" : form.ai_provider === "mistral" ? "mistral" : "anthropic"} />
+        <AiProviderSetup provider={isAiProvider(form.ai_provider) ? form.ai_provider : "anthropic"} />
         <Field label="Ma clé"
           hint="Collez uniquement votre clé API. Après l’enregistrement, le champ se vide et indique qu’une clé est enregistrée : ce n’est pas une erreur.">
           <input type="password" autoComplete="off" className={inputClass} value={aiKey}
