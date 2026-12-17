@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Actualiser le guide complet et son PDF de 15 pages : cinq services IA, voix Pocket TTS sans clé, six illustrations iPad et numérotation cohérente ; affichage mobile et téléchargement réel vérifiés.
+
 - [x] Ajouter Gemini (Google) et DeepSeek avec clés personnelles, aide, tests des requêtes et guide PDF de 13 pages ; choix, enregistrement simulé, téléphone et téléchargement vérifiés.
 
 - [x] Remplacer les illustrations du guide et de son PDF de 12 pages par des vues iPad ; page, images et téléchargement vérifiés.

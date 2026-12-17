@@ -210,7 +210,7 @@ function GuidePage() {
               Retrouvez aussi vos phrases préférées dans l’onglet Favoris. Ce guide V2 vous accompagne du premier essai aux réglages de votre voix.
             </p>
           </div>
-          <a href="/guide-invincible-voice.pdf?v=20261217-ai5" download="guide-invincible-voice.pdf" className="btn btn-secondary">
+          <a href="/guide-invincible-voice.pdf?v=20261217-guide-complet" download="guide-invincible-voice.pdf" className="btn btn-secondary">
             Télécharger le PDF
           </a>
         </div>
@@ -224,7 +224,7 @@ function GuidePage() {
           <ol className="mt-5 list-decimal space-y-4 pl-6 text-[18px] leading-relaxed">
             <li>Ouvrez <strong>myinvinciblevoice.com</strong> dans votre navigateur et touchez <strong>Continuer avec Google</strong>. Aucun fichier à télécharger pour utiliser le site.</li>
             <li>L’application s’ouvre sur <strong>Je veux te dire</strong>, en mode <strong>Tel quel</strong>. Écrivez une phrase, touchez Générer, puis Lire ou Plein écran.</li>
-            <li>Dans <strong>Paramètres</strong>, personnalisez votre profil, votre IA et votre voix. Utilisez le même compte Google sur vos autres appareils pour retrouver vos réglages, documents et favoris.</li>
+            <li>Dans <strong>Paramètres</strong>, personnalisez votre profil et choisissez votre IA : <strong>Claude, ChatGPT, Mistral, Gemini (Google) ou DeepSeek</strong>. Pour la voix, vous pouvez commencer avec <strong>Pocket TTS, sans clé</strong>. Le même compte Google retrouve vos réglages, documents et favoris sur vos autres appareils ; une voix créée sur l’appareil reste sur cet appareil.</li>
           </ol>
           <p className="mt-4 text-[17px]" style={{ color: "var(--muted)" }}>Une connexion Internet est nécessaire pour vous connecter et utiliser l’IA ou les voix en ligne. Tel quel ne nécessite pas de clé IA.</p>
         </section>
@@ -288,7 +288,7 @@ function GuidePage() {
                 Connectez votre intelligence artificielle
               </h2>
               <p className="mt-3 max-w-[760px] text-[18px] leading-relaxed" style={{ color: "var(--muted)" }}>
-                Pour générer les réponses et les phrases, choisissez un service et utilisez votre propre clé API.
+                Pour utiliser Demandez-moi ou Améliorer, choisissez Claude, ChatGPT, Mistral, Gemini (Google) ou DeepSeek dans Paramètres → Mon IA et enregistrez votre propre clé API. Un seul service suffit ; Tel quel fonctionne sans clé IA.
                 Chaque compte conserve ses réglages et paie sa propre utilisation selon les tarifs du service choisi.
               </p>
             </div>
@@ -358,8 +358,18 @@ function GuidePage() {
 
         <section className="mt-16" aria-labelledby="guide-voices">
           <p className="font-display text-[28px]" style={{ color: "var(--say)" }}>07</p>
-          <h2 id="guide-voices" className="font-display mt-2 text-[30px] sm:text-[40px]">Choisissez votre voix en ligne</h2>
+          <h2 id="guide-voices" className="font-display mt-2 text-[30px] sm:text-[40px]">Choisissez votre voix</h2>
           <p className="mt-3 text-[18px] leading-relaxed" style={{ color: "var(--muted)" }}>Dans Paramètres → Ma voix, le choix du service reste en boutons. Les longues listes de voix tierces sont en menus déroulants pour garder une page courte.</p>
+          <article className="mt-7 rounded-[24px] border-[3px] p-5 sm:p-7" aria-labelledby="guide-pocket">
+            <h3 id="guide-pocket" className="font-display text-[26px]">Pocket TTS : parler sans clé</h3>
+            <ol className="mt-4 list-decimal space-y-3 pl-5 text-[17px] leading-relaxed">
+              <li>Dans Paramètres → Ma voix, choisissez Pocket TTS, puis touchez Enregistrer. Aucune clé de voix n’est nécessaire. Vous pouvez utiliser la voix de Kyutai proposée pour chaque langue.</li>
+              <li>Essayez Lire dans une discussion. La première lecture dans une langue télécharge environ 220 Mo : gardez une connexion Internet et laissez le téléchargement se terminer.</li>
+              <li>Pour utiliser votre propre voix, touchez Créer ma voix sur cet appareil. Enregistrez 10 à 30 secondes au calme, sans autre voix, ou choisissez un ancien enregistrement.</li>
+              <li>Confirmez que c’est votre voix ou que vous avez l’accord de la personne enregistrée, puis touchez Créer ma voix. Attendez la confirmation, puis essayez Lire. Refaire ma voix permet de recommencer ; Revenir à la voix de Kyutai retire la voix personnelle de cet appareil.</li>
+            </ol>
+            <p className="mt-4 text-[17px] leading-relaxed" style={{ color: "var(--muted)" }}>La voix personnelle reste sur cet appareil et ne se synchronise pas avec votre compte Google. Après le téléchargement, la synthèse vocale peut fonctionner sans connexion, mais cela ne rend pas tout le site disponible hors connexion : la connexion au compte et les demandes à l’IA nécessitent Internet.</p>
+          </article>
           <div className="mt-7 grid gap-8 md:grid-cols-2">
             <article className="rounded-[24px] border-[3px] p-5 sm:p-7">
               <h3 className="font-display text-[26px]">Kyutai (Gradium)</h3>
