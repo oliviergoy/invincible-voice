@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Refaire la page Guide d’après la référence « Prise en mains » : sommaire en cartes, neuf chapitres, illustrations iPad et contrôles ordinateur/téléphone.
+
 - [x] Actualiser le guide complet et son PDF de 15 pages : cinq services IA, voix Pocket TTS sans clé, six illustrations iPad et numérotation cohérente ; affichage mobile et téléchargement réel vérifiés.
 
 - [x] Ajouter Gemini (Google) et DeepSeek avec clés personnelles, aide, tests des requêtes et guide PDF de 13 pages ; choix, enregistrement simulé, téléphone et téléchargement vérifiés.
