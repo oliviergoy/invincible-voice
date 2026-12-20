@@ -15,7 +15,8 @@ export const Route = createFileRoute("/api/pocket-tts")({
       GET: async ({ request }) => {
         const ctx = await getUserContext(request);
         if (ctx instanceof Response) return ctx;
-        const token = process.env.HF_TOKEN;
+        // The secret is saved as HUGGINGFACE_API_TOKEN; HF_TOKEN is the usual name elsewhere.
+        const token = process.env.HUGGINGFACE_API_TOKEN || process.env.HF_TOKEN;
         if (!token) return jsonResponse({ error: "missing_key" }, 500);
 
         const lang = new URL(request.url).searchParams.get("lang");
