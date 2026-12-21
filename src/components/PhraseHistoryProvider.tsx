@@ -78,7 +78,7 @@ export function HistoryControls({ lang, mode, onSelect, disabled = false, onClea
   const phrases = history.items.filter((item) => item.mode === mode).slice().reverse();
   const otherCount = history.items.length - phrases.length;
   const labels = lang === "fr" ? {
-    title: "Historique", clear: "Effacer l’historique", confirm: "Confirmer l’effacement", cancel: "Annuler",
+    title: "Historique", clear: "Effacer", confirm: "Confirmer l’effacement", cancel: "Annuler",
     note: "Les 50 dernières phrases des deux onglets sont conservées sur votre compte. Les favoris ne seront pas effacés.",
     error: "L’historique n’a pas pu être chargé ou enregistré. Vos phrases déjà sauvegardées sont conservées.", retry: "Réessayer l’historique",
   } : lang === "de" ? {
@@ -90,8 +90,8 @@ export function HistoryControls({ lang, mode, onSelect, disabled = false, onClea
     note: "The last 50 phrases from both tabs are saved to your account. Favorites will not be deleted.",
     error: "History could not be loaded or saved. Previously saved phrases are preserved.", retry: "Retry history",
   };
-  const view = lang === "fr" ? "Voir l’historique" : lang === "de" ? "Verlauf anzeigen" : "View history";
-  const hide = lang === "fr" ? "Masquer l’historique" : lang === "de" ? "Verlauf ausblenden" : "Hide history";
+  const view = lang === "fr" ? "Voir" : lang === "de" ? "Verlauf anzeigen" : "View history";
+  const hide = lang === "fr" ? "Masquer" : lang === "de" ? "Verlauf ausblenden" : "Hide history";
   const display = lang === "fr" ? "Afficher" : lang === "de" ? "Anzeigen" : "Display";
   const empty = lang === "fr" ? "Aucune phrase enregistrée dans cet onglet pour le moment." : lang === "de" ? "In dieser Ansicht sind noch keine Sätze gespeichert." : "No phrases saved in this tab yet.";
   return <section aria-label={labels.title} aria-busy={disabled || history.pending} className="mt-6 rounded-2xl border-2 px-4 py-4">
