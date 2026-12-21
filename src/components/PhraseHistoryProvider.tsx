@@ -97,12 +97,14 @@ export function HistoryControls({ lang, mode, onSelect, disabled = false, onClea
   return <section aria-label={labels.title} aria-busy={disabled || history.pending} className="mt-6 rounded-2xl border-2 px-4 py-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-[20px] font-semibold">{labels.title} · {history.items.length} / {MAX_HISTORY_PHRASES}</h2>
-      <button type="button" className="btn btn-secondary min-h-[48px]" aria-expanded={open} disabled={history.pending} onClick={() => setOpen((value) => !value)}>{open ? hide : view}</button>
+      <div className="ml-auto flex w-full items-stretch justify-end gap-3 sm:w-auto">
+      <button type="button" className="btn btn-secondary min-h-[48px] min-w-0 flex-1 px-3 py-2 text-center sm:flex-none sm:px-5" aria-expanded={open} disabled={history.pending} onClick={() => setOpen((value) => !value)}>{open ? hide : view}</button>
       {confirm ? <div className="flex flex-wrap gap-3">
         <button type="button" className="btn btn-primary min-h-[48px]" disabled={disabled || history.pending}
           onClick={() => { void history.clear().then(() => { setConfirm(false); onCleared(); }).catch(() => {}); }}>{labels.confirm}</button>
         <button type="button" className="btn btn-secondary min-h-[48px]" disabled={history.pending} onClick={() => setConfirm(false)}>{labels.cancel}</button>
-      </div> : <button type="button" className="btn btn-secondary min-h-[48px]" disabled={disabled || history.pending || history.items.length === 0} onClick={() => setConfirm(true)}>{labels.clear}</button>}
+      </div> : <button type="button" className="btn btn-secondary min-h-[48px] min-w-0 flex-1 px-3 py-2 text-center sm:flex-none sm:px-5" disabled={disabled || history.pending || history.items.length === 0} onClick={() => setConfirm(true)}>{labels.clear}</button>}
+      </div>
     </div>
     <p className="mt-2 text-[16px]">{labels.note}</p>
     {open && <div className="mt-4">
