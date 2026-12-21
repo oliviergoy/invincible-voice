@@ -10,6 +10,7 @@ import { useVoice } from "@/lib/use-voice";
 import { Button } from "@/components/ui/button";
 import { FavoriteStar } from "@/components/FavoritesProvider";
 import { LANGUAGE_OPTIONS, type Lang } from "@/lib/languages";
+import { HistoryControls, usePhraseHistory } from "@/components/PhraseHistoryProvider";
 
 export const Route = createFileRoute("/dire")({
   staticData: { sitemap: true },
@@ -108,10 +109,6 @@ const LABELS: Record<Lang, {
   },
 };
 
-function genId() {
-  return Math.random().toString(36).slice(2) + Date.now().toString(36);
-}
-
 type Item = {
   id: string;
   keywords: string;
@@ -122,7 +119,9 @@ type Item = {
 function DirePage() {
   const [keywords, setKeywords] = useState("");
   const [loading, setLoading] = useState(false);
-  const [items, setItems] = useState<Item[]>([]);
+  const savedHistory = usePhraseHistory();
+  const items: Item[] = savedHistory.items.filter((item) => item.mode === "dire")
+    .map((item) => ({ id: item.id, keywords: item.prompt, sentence: item.sentence, edited: item.edited }));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lang, setLang] = useState<Lang>("fr");
   const [mode, setMode] = useState<Mode>("asis");
@@ -158,12 +157,14 @@ function DirePage() {
 
   const expandWith = useCallback(async (raw: string) => {
     const trimmed = raw.trim();
-    if (!trimmed || loading) return;
+    if (!trimmed || loading || savedHistory.pending) return;
     if (mode === "asis") {
       setError(null);
-      setItems((cur) => [...cur, { id: genId(), keywords: trimmed, sentence: trimmed }]);
-      setSelectedId(null);
-      setKeywords("");
+      try {
+        await savedHistory.add({ mode: "dire", prompt: trimmed, sentence: trimmed });
+        setSelectedId(null);
+        setKeywords("");
+      } catch { /* HistoryControls displays a retryable save error; keep the input. */ }
       return;
     }
     setLoading(true);
@@ -191,8 +192,8 @@ function DirePage() {
       const data = (await res.json()) as { text?: string };
       const sentence = (data.text ?? "").trim();
       if (!sentence) throw new Error("empty");
-      setItems((cur) => [...cur, { id: genId(), keywords: trimmed, sentence }]);
       window.__lovableEvents?.track?.("project.phrase_generated", { mode: "improve" });
+      await savedHistory.add({ mode: "dire", prompt: trimmed, sentence });
       setSelectedId(null);
       setKeywords("");
     } catch {
@@ -200,7 +201,7 @@ function DirePage() {
     } finally {
       setLoading(false);
     }
-  }, [loading, lang, mode, t]);
+  }, [loading, lang, mode, t, savedHistory]);
   const expand = useCallback(() => expandWith(keywords), [expandWith, keywords]);
 
   const onSubmit = (e: React.FormEvent) => {
@@ -223,13 +224,10 @@ function DirePage() {
       delete n[id];
       return n;
     });
-  const saveEdit = (id: string) => {
+  const saveEdit = async (id: string) => {
     const val = editing[id];
-    if (val === undefined) return;
-    setItems((cur) =>
-      cur.map((it) => (it.id === id ? { ...it, sentence: val.trim(), edited: true } : it)),
-    );
-    cancelEdit(id);
+    if (!val?.trim()) return;
+    try { await savedHistory.edit(id, val); cancelEdit(id); } catch { /* Keep the edit for retry. */ }
   };
 
   useEffect(() => () => {
@@ -303,6 +301,7 @@ function DirePage() {
           />
         </div>
 
+        <HistoryControls lang={lang} disabled={loading} onCleared={() => { stopAudio(); setSelectedId(null); setEditing({}); setFullscreen(null); setError(null); }} />
         <div ref={scrollRef} className="mt-8 flex-1">
           {!last && !loading && (
             <p className="font-display mt-10 text-center text-[22px]" style={{ color: "var(--muted)" }}>
@@ -342,7 +341,7 @@ function DirePage() {
                 {lastEditing ? (
                   <>
                     <button type="button" onClick={() => cancelEdit(last.id)} className="btn btn-secondary">{t.cancel}</button>
-                    <button type="button" onClick={() => saveEdit(last.id)} className="btn btn-primary">{t.save}</button>
+                    <button type="button" disabled={savedHistory.pending || !editing[last.id]?.trim()} onClick={() => void saveEdit(last.id)} className="btn btn-primary">{t.save}</button>
                   </>
                 ) : (
                   <>
@@ -431,7 +430,7 @@ function DirePage() {
             className="flex-1 resize-none bg-transparent px-4 py-2 text-[19px] placeholder:opacity-60"
             style={{ color: "var(--ink)", maxHeight: 200 }}
           />
-          <button type="submit" disabled={loading || !keywords.trim()} className="btn btn-say text-[18px]">
+          <button type="submit" disabled={loading || savedHistory.pending || !keywords.trim()} className="btn btn-say text-[18px]">
             {loading ? t.generating : t.generate}
           </button>
         </form>

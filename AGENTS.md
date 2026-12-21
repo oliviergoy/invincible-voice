@@ -1,5 +1,7 @@
 # Project rules
 
+- Store a shared bounded phrase history in user_phrase_history with owner-only RLS and database-side trimming; use PhraseHistoryProvider for both screens and build bounded valid chat turns separately, so persistence never exceeds the model request limit or mixes accounts.
+
 - Share supported discussion languages through src/lib/languages.ts in UI and request validation; append the German instruction in both AI modes so input language cannot override the selected German output.
 
 - Share AI reference-document limits between request validation and document composition, counting document headings and separators; why: large personal documents must not make either speaking mode submit an invalid request.

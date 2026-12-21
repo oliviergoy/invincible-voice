@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Conserver les 50 dernières phrases par compte dans les deux onglets, avec effacement confirmé ; persistance, modification, limite réelle, échec d’effacement, favoris et isolation vérifiés.
+
 - [x] Refaire la page Guide d’après la référence « Prise en mains » : sommaire en cartes, neuf chapitres, illustrations iPad et contrôles ordinateur/téléphone.
 
 - [x] Actualiser le guide complet et son PDF de 15 pages : cinq services IA, voix Pocket TTS sans clé, six illustrations iPad et numérotation cohérente ; affichage mobile et téléchargement réel vérifiés.

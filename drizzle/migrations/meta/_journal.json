@@ -29,6 +29,13 @@
       "when": 1797098975414,
       "tag": "0003_add_favorite_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797851653532,
+      "tag": "0004_personal_phrase_history",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,8 @@ import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
 import { useVoice } from "@/lib/use-voice";
 import { FavoriteStar } from "@/components/FavoritesProvider";
 import { LANGUAGE_OPTIONS, type Lang } from "@/lib/languages";
+import { HistoryControls, usePhraseHistory } from "@/components/PhraseHistoryProvider";
+import { historyChatMessages } from "@/lib/phrase-history";
 
 export const Route = createFileRoute("/ask")({
   staticData: { sitemap: true },
@@ -120,7 +122,13 @@ function genId() {
 function Index() {
   const [lang, setLang] = useState<Lang>("fr");
   const [length, setLength] = useState<Length>("long");
-  const [messages, setMessages] = useState<Message[]>([]);
+  const savedHistory = usePhraseHistory();
+  const [pendingMessages, setPendingMessages] = useState<Message[]>([]);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const messages: Message[] = [...savedHistory.items.filter((item) => item.mode === "ask").flatMap((item): Message[] => [
+    ...(item.prompt ? [{ id: `${item.id}-question`, role: "user" as const, content: item.prompt }] : []),
+    { id: item.id, role: "assistant", content: item.sentence, edited: item.edited },
+  ]), ...pendingMessages];
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const { voice, voiceFailed } = useVoice();
@@ -164,10 +172,10 @@ function Index() {
   const sendMessage = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
-      if (!trimmed || loading) return;
+      if (!trimmed || loading || savedHistory.pending) return;
       const userMsg: Message = { id: genId(), role: "user", content: trimmed };
-      const next = [...messages, userMsg];
-      setMessages(next);
+      setPendingMessages([userMsg]);
+      setChatError(null);
       setInput("");
       setLoading(true);
       try {
@@ -175,7 +183,7 @@ function Index() {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            messages: next.map(({ role, content }) => ({ role, content })),
+            messages: historyChatMessages(savedHistory.items, trimmed),
             lang,
             length,
             extraKnowledge: await getExtraKnowledge(),
@@ -185,23 +193,24 @@ function Index() {
         const hint = data.error ? aiErrorHint(data.error, lang) : undefined;
         if (!res.ok && !hint) throw new Error("chat");
         const reply = res.ok ? (data.text ?? "").trim() : hint;
-        setMessages((cur) => [
-          ...cur,
-          { id: genId(), role: "assistant", content: reply || t.errorChat },
-        ]);
         if (res.ok && reply) {
           window.__lovableEvents?.track?.("project.phrase_generated", { mode: "ask" });
+          setPendingMessages([userMsg, { id: genId(), role: "assistant", content: reply }]);
+          await savedHistory.add({ mode: "ask", prompt: trimmed, sentence: reply });
+          setPendingMessages([]);
+        } else {
+          setChatError(reply || t.errorChat);
+          setPendingMessages([]);
+          setInput(trimmed);
         }
       } catch {
-        setMessages((cur) => [
-          ...cur,
-          { id: genId(), role: "assistant", content: t.errorChat },
-        ]);
+        setChatError(t.errorChat);
+        setInput(trimmed);
       } finally {
         setLoading(false);
       }
     },
-    [messages, loading, lang, length, t],
+    [savedHistory, loading, lang, length, t],
   );
 
   const toggleDictation = useCallback(async () => {
@@ -275,7 +284,7 @@ function Index() {
         });
       } catch (err) {
         if (playingIdRef.current !== msg.id || (player && audioRef.current !== player)) return;
-        setMessages((cur) => [...cur, { id: genId(), role: "assistant", content: ttsErrorMessage(err, t.errorTTS, lang) }]);
+        setChatError(ttsErrorMessage(err, t.errorTTS, lang));
       } finally {
         if (playingIdRef.current === msg.id && (!player || audioRef.current === player)) {
           playingIdRef.current = null;
@@ -294,13 +303,10 @@ function Index() {
       delete n[id];
       return n;
     });
-  const saveEdit = (id: string) => {
+  const saveEdit = async (id: string) => {
     const val = editing[id];
-    if (val === undefined) return;
-    setMessages((cur) =>
-      cur.map((m) => (m.id === id ? { ...m, content: val.trim(), edited: true } : m)),
-    );
-    cancelEdit(id);
+    if (!val?.trim()) return;
+    try { await savedHistory.edit(id, val); cancelEdit(id); } catch { /* Keep the edit for retry. */ }
   };
 
   return (
@@ -332,6 +338,8 @@ function Index() {
           />
         </div>
 
+        <HistoryControls lang={lang} disabled={loading} onCleared={() => { stopAudio(); setPendingMessages([]); setEditing({}); setFullscreen(null); setChatError(null); }} />
+        {chatError && <p role="alert" className="mt-4">{chatError}</p>}
         <div ref={scrollRef} className="mt-8 flex-1 space-y-6 overflow-y-auto pb-4">
           {messages.length === 0 && (
             <p className="font-display mt-10 text-center text-[22px]" style={{ color: "var(--muted)" }}>
@@ -350,7 +358,8 @@ function Index() {
               onEditChange={(v) => setEditing((e) => ({ ...e, [m.id]: v }))}
               onStartEdit={() => startEdit(m)}
               onCancelEdit={() => cancelEdit(m.id)}
-              onSaveEdit={() => saveEdit(m.id)}
+              onSaveEdit={() => void saveEdit(m.id)}
+              saving={savedHistory.pending || pendingMessages.some((item) => item.id === m.id)}
               ttsState={ttsState[m.id] ?? "idle"}
               onPlay={() => void playTTS(m)}
               onFullscreen={() => setFullscreen({ text: m.content, rotated: false })}
@@ -399,7 +408,7 @@ function Index() {
             className="flex-1 resize-none bg-transparent px-3 py-2 text-[19px] placeholder:opacity-60"
             style={{ color: "var(--ink)", maxHeight: 200 }}
           />
-          <button type="submit" disabled={loading || !input.trim()} className="btn btn-primary text-[18px]">
+          <button type="submit" disabled={loading || savedHistory.pending || !input.trim()} className="btn btn-primary text-[18px]">
             {t.send}
           </button>
         </form>
@@ -438,6 +447,7 @@ function MessageBubble({
   onPlay,
   onFullscreen,
   onFullscreenRotated,
+  saving,
 }: {
   msg: Message;
   lang: Lang;
@@ -453,6 +463,7 @@ function MessageBubble({
   onPlay: () => void;
   onFullscreen: () => void;
   onFullscreenRotated: () => void;
+  saving: boolean;
 }) {
   const isUser = msg.role === "user";
   if (isUser) {
@@ -487,7 +498,7 @@ function MessageBubble({
         {isEditing ? (
           <>
             <button type="button" onClick={onCancelEdit} className="btn btn-secondary">{t.cancel}</button>
-            <button type="button" onClick={onSaveEdit} className="btn btn-primary">{t.save}</button>
+            <button type="button" disabled={saving || !editValue.trim()} onClick={onSaveEdit} className="btn btn-primary">{t.save}</button>
           </>
         ) : (
           <>

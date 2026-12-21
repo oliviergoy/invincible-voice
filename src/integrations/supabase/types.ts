@@ -70,6 +70,40 @@ export type Database = {
         }
         Relationships: []
       }
+      user_phrase_history: {
+        Row: {
+          created_at: string
+          edited: boolean
+          id: string
+          mode: string
+          position: number
+          prompt: string
+          sentence: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          edited?: boolean
+          id?: string
+          mode: string
+          position?: never
+          prompt?: string
+          sentence: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          edited?: boolean
+          id?: string
+          mode?: string
+          position?: never
+          prompt?: string
+          sentence?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_settings: {
         Row: {
           ai_key: string

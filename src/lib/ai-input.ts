@@ -5,17 +5,19 @@ export type ConversationMessage = { role: "user" | "assistant"; content: string 
 
 export const MAX_CHAT_REFERENCE_CHARS = 120_000;
 export const MAX_EXPAND_REFERENCE_CHARS = 60_000;
+export const MAX_CHAT_MESSAGES = 50;
+export const MAX_CHAT_MESSAGE_CHARS = 20_000;
 
 const conversationMessage = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().trim().min(1).max(20_000),
+  content: z.string().trim().min(1).max(MAX_CHAT_MESSAGE_CHARS),
 });
 
 export const chatRequestSchema = z.object({
   messages: z
     .array(conversationMessage)
     .min(1)
-    .max(50)
+    .max(MAX_CHAT_MESSAGES)
     .refine((messages) => messages.some((message) => message.role === "user")),
   lang: z.enum(LANGUAGE_CODES).optional(),
   length: z.enum(["brief", "long"]).optional(),
