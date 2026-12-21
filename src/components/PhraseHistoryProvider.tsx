@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { MAX_HISTORY_PHRASES, type HistoryPhrase } from "@/lib/phrase-history";
 import type { Lang } from "@/lib/languages";
+import { Link } from "@tanstack/react-router";
 
 type NewPhrase = { mode: "dire" | "ask"; sentence: string; prompt: string };
 type HistoryState = {
@@ -70,9 +71,12 @@ export function usePhraseHistory() {
   return history;
 }
 
-export function HistoryControls({ lang, disabled = false, onCleared }: { lang: Lang; disabled?: boolean; onCleared: () => void }) {
+export function HistoryControls({ lang, mode, onSelect, disabled = false, onCleared }: { lang: Lang; mode: "dire" | "ask"; onSelect: (id: string) => void; disabled?: boolean; onCleared: () => void }) {
   const history = usePhraseHistory();
   const [confirm, setConfirm] = useState(false);
+  const [open, setOpen] = useState(false);
+  const phrases = history.items.filter((item) => item.mode === mode).slice().reverse();
+  const otherCount = history.items.length - phrases.length;
   const labels = lang === "fr" ? {
     title: "Historique", clear: "Effacer l’historique", confirm: "Confirmer l’effacement", cancel: "Annuler",
     note: "Les 50 dernières phrases des deux onglets sont conservées sur votre compte. Les favoris ne seront pas effacés.",
@@ -86,9 +90,14 @@ export function HistoryControls({ lang, disabled = false, onCleared }: { lang: L
     note: "The last 50 phrases from both tabs are saved to your account. Favorites will not be deleted.",
     error: "History could not be loaded or saved. Previously saved phrases are preserved.", retry: "Retry history",
   };
+  const view = lang === "fr" ? "Voir l’historique" : lang === "de" ? "Verlauf anzeigen" : "View history";
+  const hide = lang === "fr" ? "Masquer l’historique" : lang === "de" ? "Verlauf ausblenden" : "Hide history";
+  const display = lang === "fr" ? "Afficher" : lang === "de" ? "Anzeigen" : "Display";
+  const empty = lang === "fr" ? "Aucune phrase enregistrée dans cet onglet pour le moment." : lang === "de" ? "In dieser Ansicht sind noch keine Sätze gespeichert." : "No phrases saved in this tab yet.";
   return <section aria-label={labels.title} aria-busy={disabled || history.pending} className="mt-6 rounded-2xl border-2 px-4 py-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-[20px] font-semibold">{labels.title} · {history.items.length} / {MAX_HISTORY_PHRASES}</h2>
+      <button type="button" className="btn btn-secondary min-h-[48px]" aria-expanded={open} disabled={history.pending} onClick={() => setOpen((value) => !value)}>{open ? hide : view}</button>
       {confirm ? <div className="flex flex-wrap gap-3">
         <button type="button" className="btn btn-primary min-h-[48px]" disabled={disabled || history.pending}
           onClick={() => { void history.clear().then(() => { setConfirm(false); onCleared(); }).catch(() => {}); }}>{labels.confirm}</button>
@@ -96,6 +105,16 @@ export function HistoryControls({ lang, disabled = false, onCleared }: { lang: L
       </div> : <button type="button" className="btn btn-secondary min-h-[48px]" disabled={disabled || history.pending || history.items.length === 0} onClick={() => setConfirm(true)}>{labels.clear}</button>}
     </div>
     <p className="mt-2 text-[16px]">{labels.note}</p>
+    {open && <div className="mt-4">
+      {phrases.length === 0 ? <p>{empty}</p> : <ul className="max-h-[420px] space-y-2 overflow-y-auto" aria-label={view}>
+        {phrases.map((phrase) => <li key={phrase.id}>
+          <button type="button" className="btn btn-secondary min-h-[48px] w-full justify-start text-left whitespace-pre-wrap break-words [overflow-wrap:anywhere]" aria-label={`${display} : ${phrase.sentence}`} onClick={() => { setOpen(false); onSelect(phrase.id); }}>{phrase.sentence}</button>
+        </li>)}
+      </ul>}
+      {otherCount > 0 && <Link to={mode === "dire" ? "/ask" : "/dire"} className="btn btn-secondary mt-3 min-h-[48px]">
+        {lang === "fr" ? "Voir aussi les phrases de" : lang === "de" ? "Weitere Sätze in" : "See also phrases in"} {mode === "dire" ? "Demandez-moi" : "Je veux te dire"} ({otherCount})
+      </Link>}
+    </div>}
     {history.failed && <div role="alert" className="mt-3">{labels.error} <button type="button" className="btn btn-secondary" onClick={history.retry}>{labels.retry}</button></div>}
   </section>;
 }

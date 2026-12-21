@@ -338,7 +338,7 @@ function Index() {
           />
         </div>
 
-        <HistoryControls lang={lang} disabled={loading} onCleared={() => { stopAudio(); setPendingMessages([]); setEditing({}); setFullscreen(null); setChatError(null); }} />
+        <HistoryControls lang={lang} mode="ask" disabled={loading} onSelect={(id) => { stopAudio(); document.getElementById(`history-phrase-${id}`)?.scrollIntoView({ block: "center", behavior: "smooth" }); }} onCleared={() => { stopAudio(); setPendingMessages([]); setEditing({}); setFullscreen(null); setChatError(null); }} />
         {chatError && <p role="alert" className="mt-4">{chatError}</p>}
         <div ref={scrollRef} className="mt-8 flex-1 space-y-6 overflow-y-auto pb-4">
           {messages.length === 0 && (
@@ -476,7 +476,7 @@ function MessageBubble({
     );
   }
   return (
-    <div className="anim-msg-in flex flex-col items-end">
+    <div id={`history-phrase-${msg.id}`} className="anim-msg-in flex flex-col items-end scroll-mt-6">
       <div
         className={`${isEditing ? "w-full" : "max-w-[90%]"} rounded-[28px] px-6 py-5 text-[24px] leading-snug whitespace-pre-wrap`}
         style={{ background: "var(--ask)", color: "var(--white)" }}

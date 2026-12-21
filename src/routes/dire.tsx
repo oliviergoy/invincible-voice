@@ -7,7 +7,6 @@ import { authFetch, aiErrorHint, ttsErrorMessage } from "@/lib/auth-fetch";
 import FullscreenReader from "@/components/FullscreenReader";
 import { createVoicePlayer, type VoicePlayer } from "@/lib/streaming-voice";
 import { useVoice } from "@/lib/use-voice";
-import { Button } from "@/components/ui/button";
 import { FavoriteStar } from "@/components/FavoritesProvider";
 import { LANGUAGE_OPTIONS, type Lang } from "@/lib/languages";
 import { HistoryControls, usePhraseHistory } from "@/components/PhraseHistoryProvider";
@@ -270,7 +269,6 @@ function DirePage() {
   const last = items.find((item) => item.id === selectedId) ?? items[items.length - 1];
   const lastEditing = last ? editing[last.id] !== undefined : false;
   const lastState = last ? ttsState[last.id] ?? "idle" : "idle";
-  const history = items.filter((item) => item.id !== last?.id).reverse();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -301,7 +299,7 @@ function DirePage() {
           />
         </div>
 
-        <HistoryControls lang={lang} disabled={loading} onCleared={() => { stopAudio(); setSelectedId(null); setEditing({}); setFullscreen(null); setError(null); }} />
+        <HistoryControls lang={lang} mode="dire" disabled={loading} onSelect={(id) => { stopAudio(); setSelectedId(id); }} onCleared={() => { stopAudio(); setSelectedId(null); setEditing({}); setFullscreen(null); setError(null); }} />
         <div ref={scrollRef} className="mt-8 flex-1">
           {!last && !loading && (
             <p className="font-display mt-10 text-center text-[22px]" style={{ color: "var(--muted)" }}>
@@ -396,27 +394,6 @@ function DirePage() {
           )}
           {error && <p className="mt-4 text-[15px]" style={{ color: "var(--muted)" }}>{error}</p>}
 
-          {history.length > 0 && (
-            <ul className="mt-10 space-y-2">
-              {history.map((item) => (
-                <li key={item.id}>
-                   <Button
-                    type="button"
-                     variant="ghost"
-                     onClick={() => {
-                       stopAudio();
-                       setSelectedId(item.id);
-                       scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-                     }}
-                     className="h-auto w-full justify-start rounded-2xl border-2 bg-card px-4 py-3 text-left text-[17px] whitespace-pre-wrap break-words"
-                     aria-label={`${lang === "de" ? "Anzeigen" : lang === "fr" ? "Afficher" : "Display"} : ${item.sentence}`}
-                  >
-                    {item.sentence}
-                   </Button>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
 
         <form onSubmit={onSubmit} className="composer mt-8">
