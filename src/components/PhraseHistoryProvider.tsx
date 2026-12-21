@@ -106,12 +106,12 @@ export function HistoryControls({ lang, mode, onSelect, disabled = false, onClea
     </div>
     <p className="mt-2 text-[16px]">{labels.note}</p>
     {open && <div className="mt-4">
-      {phrases.length === 0 ? <p>{empty}</p> : <ul className="max-h-[420px] space-y-2 overflow-y-auto" aria-label={view}>
-        {phrases.map((phrase) => <li key={phrase.id}>
-          <button type="button" className="btn btn-secondary min-h-[48px] w-full justify-start text-left whitespace-pre-wrap break-words [overflow-wrap:anywhere]" aria-label={`${display} : ${phrase.sentence}`} onClick={() => { setOpen(false); onSelect(phrase.id); }}>{phrase.sentence}</button>
+      {phrases.length === 0 ? <p>{empty}</p> : <ul className="max-h-[420px] space-y-3 overflow-y-auto p-1" aria-label={view}>
+        {phrases.map((phrase) => <li key={phrase.id} className="min-w-0">
+          <button type="button" className="block min-h-[48px] w-full rounded-2xl border-2 border-foreground bg-card px-5 py-4 text-left text-[17px] font-medium leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2" aria-label={`${display} : ${phrase.sentence}`} onClick={() => { setOpen(false); onSelect(phrase.id); }}>{phrase.sentence}</button>
         </li>)}
       </ul>}
-      {otherCount > 0 && <Link to={mode === "dire" ? "/ask" : "/dire"} className="btn btn-secondary mt-3 min-h-[48px]">
+      {otherCount > 0 && <Link to={mode === "dire" ? "/ask" : "/dire"} className="btn btn-secondary mt-3 min-h-[48px] max-w-full py-3 text-center whitespace-normal">
         {lang === "fr" ? "Voir aussi les phrases de" : lang === "de" ? "Weitere Sätze in" : "See also phrases in"} {mode === "dire" ? "Demandez-moi" : "Je veux te dire"} ({otherCount})
       </Link>}
     </div>}
