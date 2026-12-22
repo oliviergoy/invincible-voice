@@ -121,7 +121,7 @@ function genId() {
 
 function Index() {
   const [lang, setLang] = useState<Lang>("fr");
-  const [length, setLength] = useState<Length>("long");
+  const [length, setLength] = useState<Length>("brief");
   const savedHistory = usePhraseHistory();
   const [pendingMessages, setPendingMessages] = useState<Message[]>([]);
   const [chatError, setChatError] = useState<string | null>(null);

@@ -160,6 +160,8 @@ async def main():
 
             await page.goto('http://localhost:8080/ask', wait_until='domcontentloaded')
             await expect(page.get_by_role('button', name='Bref', exact=True)).to_be_visible()
+            await expect(page.get_by_role('button', name='Bref', exact=True)).to_have_attribute('aria-pressed', 'true')
+            await expect(page.get_by_role('button', name='Long', exact=True)).to_have_attribute('aria-pressed', 'false')
             await expect(page.get_by_role('combobox')).to_have_count(0)
             assert await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             await check_target_sizes(page)
