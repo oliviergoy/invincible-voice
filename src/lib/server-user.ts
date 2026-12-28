@@ -63,7 +63,15 @@ export function aiFailure(provider: string, status: number, body: string) {
 
 const GEMINI_MODEL = "gemini-3.8-flash";
 const GEMINI_FALLBACK_MODEL = "gemini-flash-lite-latest";
-const GEMINI_RETRY_DELAY_MS = 800;
+const BUSY_RETRY_DELAY_MS = 800;
+
+/** A provider that answers "overloaded" (503, or 529 at Anthropic) gets one more try after a short pause. */
+async function withBusyRetry(send: () => Promise<Response>): Promise<Response> {
+  const first = await send();
+  if (first.status !== 503 && first.status !== 529) return first;
+  await new Promise((resolve) => setTimeout(resolve, BUSY_RETRY_DELAY_MS));
+  return send();
+}
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -123,7 +131,7 @@ export async function callUserAI(
       // A model that does not know reasoning_effort refuses the request: ask again without it.
       return first.status === 400 || first.status === 422 ? ask(model, false) : first;
     };
-    let r = await askModel("mistral-large-latest");
+    let r = await withBusyRetry(() => askModel("mistral-large-latest"));
     // Some Mistral plans exclude the large model: fall back to the small one.
     if (r.status === 403 && /tier_not_allowed/.test(await r.clone().text())) {
       r = await askModel("mistral-small-latest");
@@ -136,7 +144,7 @@ export async function callUserAI(
   }
 
   if (settings?.ai_provider === "openai") {
-    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    const r = await withBusyRetry(() => fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
       body: JSON.stringify({
@@ -144,7 +152,7 @@ export async function callUserAI(
         max_completion_tokens: maxTokens * 4,
         messages: [{ role: "system", content: system }, ...messages],
       }),
-    });
+    }));
     if (!r.ok) {
       return aiFailure("OpenAI", r.status, await r.text());
     }
@@ -169,12 +177,8 @@ export async function callUserAI(
           },
         }),
       });
-    let r = await ask(GEMINI_MODEL);
     // Gemini often answers 503 "high demand", above all on free keys: try once more, then the lighter model.
-    if (r.status === 503) {
-      await new Promise((resolve) => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
-      r = await ask(GEMINI_MODEL);
-    }
+    let r = await withBusyRetry(() => ask(GEMINI_MODEL));
     if (r.status === 503) {
       const lighter = await ask(GEMINI_FALLBACK_MODEL);
       if (lighter.ok) r = lighter;
@@ -187,7 +191,7 @@ export async function callUserAI(
   }
 
   if (settings?.ai_provider === "deepseek") {
-    const r = await fetch("https://api.deepseek.com/chat/completions", {
+    const r = await withBusyRetry(() => fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
       body: JSON.stringify({
@@ -195,7 +199,7 @@ export async function callUserAI(
         max_tokens: maxTokens * 4,
         messages: [{ role: "system", content: system }, ...messages],
       }),
-    });
+    }));
     if (!r.ok) {
       return aiFailure("DeepSeek", r.status, await r.text());
     }
@@ -203,7 +207,7 @@ export async function callUserAI(
     return { text: (d.choices?.[0]?.message?.content ?? "").trim() };
   }
 
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  const r = await withBusyRetry(() => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "x-api-key": aiKey,
@@ -211,7 +215,7 @@ export async function callUserAI(
       "content-type": "application/json",
     },
     body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: maxTokens, system, messages }),
-  });
+  }));
   if (!r.ok) {
     return aiFailure("Anthropic", r.status, await r.text());
   }

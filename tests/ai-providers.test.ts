@@ -96,6 +96,27 @@ describe("Gemini overloaded", () => {
   });
 });
 
+describe("Overloaded provider", () => {
+  it("tries Claude once more when Anthropic answers overloaded", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response('{"type":"error","error":{"type":"overloaded_error"}}', { status: 529 }))
+      .mockResolvedValueOnce(json({ content: [{ type: "text", text: "Bonjour." }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await callUserAI(settings("anthropic"), "Système", [{ role: "user", content: "Bonjour" }], 100);
+    expect(result).toEqual({ text: "Bonjour." });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a busy service when ChatGPT stays overloaded", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi.fn().mockImplementation(async () => new Response("Service Unavailable", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await callUserAI(settings("openai"), "Système", [{ role: "user", content: "Bonjour" }], 100);
+    expect(result).toEqual({ error: "ai_busy", status: 503 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("DeepSeek", () => {
   it("uses the account key and DeepSeek Flash through the chat API", async () => {
     const fetchMock = vi.fn().mockResolvedValue(json({
