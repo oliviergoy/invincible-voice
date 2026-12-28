@@ -67,6 +67,35 @@ describe("Gemini", () => {
   });
 });
 
+describe("Gemini overloaded", () => {
+  const busy = () => new Response('{"error":{"code":503,"status":"UNAVAILABLE"}}', { status: 503 });
+
+  it("tries again, then answers with the lighter model", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(busy())
+      .mockResolvedValueOnce(busy())
+      .mockResolvedValueOnce(json({ candidates: [{ content: { parts: [{ text: "Bonjour." }] } }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await callUserAI(settings("gemini"), "Système", [{ role: "user", content: "Bonjour" }], 100);
+    expect(result).toEqual({ text: "Bonjour." });
+    const urls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(urls.map((url) => url.split("/models/")[1])).toEqual([
+      "gemini-3.8-flash:generateContent",
+      "gemini-3.8-flash:generateContent",
+      "gemini-flash-lite-latest:generateContent",
+    ]);
+  });
+
+  it("reports a busy service, not a refused key, when every attempt is overloaded", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi.fn().mockImplementation(async () => busy());
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await callUserAI(settings("gemini"), "Système", [{ role: "user", content: "Bonjour" }], 100);
+    expect(result).toEqual({ error: "ai_busy", status: 503 });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+});
+
 describe("DeepSeek", () => {
   it("uses the account key and DeepSeek Flash through the chat API", async () => {
     const fetchMock = vi.fn().mockResolvedValue(json({

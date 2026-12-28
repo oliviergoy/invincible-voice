@@ -50,12 +50,20 @@ export function aiFailure(provider: string, status: number, body: string) {
   if (status === 401 || /API key not valid|API_KEY_INVALID|invalid api key|incorrect api key/i.test(body)) {
     return { error: "ai_key_rejected", status: 400 };
   }
+  // The provider is overloaded: the key and the account are fine, the user only has to try again.
+  if (status === 503 || status === 529 || /overloaded|UNAVAILABLE|high demand/i.test(body)) {
+    return { error: "ai_busy", status: 503 };
+  }
   // A valid key on an account with no API plan yet (Mistral answers 402 or 403 with these codes).
   if (/subscription|tier_not_allowed|no_api_budget/i.test(body)) return { error: "ai_no_plan", status: 400 };
   if (status === 402 || status === 429 || /credit|quota|billing/i.test(body)) return { error: "ai_no_credit", status: 400 };
   if (status === 403) return { error: "ai_key_rejected", status: 400 };
   return { error: "ai_error", status: 502 };
 }
+
+const GEMINI_MODEL = "gemini-3.8-flash";
+const GEMINI_FALLBACK_MODEL = "gemini-flash-lite-latest";
+const GEMINI_RETRY_DELAY_MS = 800;
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -145,9 +153,8 @@ export async function callUserAI(
   }
 
   if (settings?.ai_provider === "gemini") {
-    const r = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-      {
+    const ask = (model: string) =>
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "x-goog-api-key": aiKey, "content-type": "application/json" },
         body: JSON.stringify({
@@ -161,8 +168,17 @@ export async function callUserAI(
             thinkingConfig: { thinkingLevel: "low" },
           },
         }),
-      },
-    );
+      });
+    let r = await ask(GEMINI_MODEL);
+    // Gemini often answers 503 "high demand", above all on free keys: try once more, then the lighter model.
+    if (r.status === 503) {
+      await new Promise((resolve) => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
+      r = await ask(GEMINI_MODEL);
+    }
+    if (r.status === 503) {
+      const lighter = await ask(GEMINI_FALLBACK_MODEL);
+      if (lighter.ok) r = lighter;
+    }
     if (!r.ok) {
       return aiFailure("Gemini", r.status, await r.text());
     }

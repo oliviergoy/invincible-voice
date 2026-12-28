@@ -17,6 +17,8 @@ export const ERROR_HINTS: Record<string, string> = {
     "Votre clé d'IA est valide, mais votre compte ne peut pas encore générer de réponses. Chez Mistral, la formule gratuite ne suffit pas : sur admin.mistral.ai, ajoutez une carte et du crédit dans Facturation, activez « API Pay-As-You-Go » dans Abonnement, puis réessayez dans quelques minutes.",
   ai_no_credit:
     "Votre compte d'IA n'a plus de crédit ou a atteint sa limite. Ajoutez du crédit chez le fournisseur choisi, puis réessayez.",
+  ai_busy:
+    "Votre clé d'IA fonctionne, mais le service d'IA est momentanément surchargé. Réessayez dans une minute. Si cela se répète, surtout avec une clé gratuite, choisissez un autre service dans les Paramètres (⚙).",
   no_voice: "Ajoutez votre clé et votre voix dans les Paramètres (⚙).",
   voice_text_too_long:
     "Ce message dépasse 1 500 caractères, la limite de l'offre gratuite Gradium. Raccourcissez-le ou passez à une offre payante.",
@@ -33,6 +35,7 @@ const GERMAN_ERROR_HINTS: Record<string, string> = {
   ai_key_rejected: "Ihr KI-Schlüssel wurde vom Anbieter abgelehnt. Prüfen oder ersetzen Sie ihn in den Einstellungen (⚙).",
   ai_no_plan: "Ihr KI-Schlüssel ist gültig, aber Ihr Konto hat noch keinen API-Zugang. Bei Mistral: Hinterlegen Sie auf admin.mistral.ai eine Karte und Guthaben unter Facturation und aktivieren Sie API Pay-As-You-Go unter Abonnement.",
   ai_no_credit: "Ihr KI-Konto hat kein Guthaben mehr oder hat sein Limit erreicht. Laden Sie beim Anbieter Guthaben auf und versuchen Sie es erneut.",
+  ai_busy: "Ihr KI-Schlüssel funktioniert, aber der KI-Dienst ist gerade überlastet. Versuchen Sie es in einer Minute erneut. Wenn das häufiger vorkommt, vor allem mit einem kostenlosen Schlüssel, wählen Sie in den Einstellungen (⚙) einen anderen Anbieter.",
   no_voice: "Fügen Sie Ihren Schlüssel und Ihre Stimme in den Einstellungen (⚙) hinzu.",
   voice_text_too_long: "Diese Nachricht überschreitet das Limit von 1.500 Zeichen des kostenlosen Gradium-Tarifs. Kürzen Sie sie oder wählen Sie einen kostenpflichtigen Tarif.",
   local_voice_download: "Die Stimme auf dem Gerät konnte nicht geladen werden. Prüfen Sie Ihre Verbindung: Beim ersten Vorlesen werden einmalig pro Sprache etwa 220 MB geladen.",
