@@ -1,6 +1,6 @@
 export function renderErrorPage(): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="fr" translate="no">
   <head>
     <meta charset="utf-8" />
     <title>Invincible Voice — Cette page n'a pas chargé</title>
@@ -18,11 +18,11 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1>Cette page n’a pas pu être chargée</h1>
+      <p>Une erreur s’est produite de notre côté. Vous pouvez réessayer ou revenir à l’accueil.</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" onclick="location.reload()">Réessayer</button>
+        <a class="secondary" href="/">Retour à l’accueil</a>
       </div>
     </div>
   </body>
