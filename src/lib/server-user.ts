@@ -182,6 +182,7 @@ export async function callUserAI(
     if (r.status === 503) {
       const lighter = await ask(GEMINI_FALLBACK_MODEL);
       if (lighter.ok) r = lighter;
+      else console.error("Gemini lighter model error", lighter.status, await lighter.text());
     }
     if (!r.ok) {
       return aiFailure("Gemini", r.status, await r.text());
