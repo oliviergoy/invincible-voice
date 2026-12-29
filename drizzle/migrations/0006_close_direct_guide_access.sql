@@ -1,0 +1,1 @@
+DROP POLICY "Signed-in users read guides" ON storage.objects;

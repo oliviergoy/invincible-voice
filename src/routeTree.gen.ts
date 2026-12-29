@@ -20,6 +20,7 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiElevenlabsVoicesRouteImport } from './routes/api/elevenlabs-voices'
 import { Route as ApiExpandRouteImport } from './routes/api/expand'
 import { Route as ApiGradiumVoicesRouteImport } from './routes/api/gradium-voices'
+import { Route as ApiGuidePdfRouteImport } from './routes/api/guide-pdf'
 import { Route as ApiPocketTtsRouteImport } from './routes/api/pocket-tts'
 import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
@@ -80,6 +81,11 @@ const ApiGradiumVoicesRoute = ApiGradiumVoicesRouteImport.update({
   path: '/api/gradium-voices',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGuidePdfRoute = ApiGuidePdfRouteImport.update({
+  id: '/api/guide-pdf',
+  path: '/api/guide-pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPocketTtsRoute = ApiPocketTtsRouteImport.update({
   id: '/api/pocket-tts',
   path: '/api/pocket-tts',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
+  '/api/guide-pdf': typeof ApiGuidePdfRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/api/tts': typeof ApiTtsRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
+  '/api/guide-pdf': typeof ApiGuidePdfRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/api/tts': typeof ApiTtsRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
+  '/api/guide-pdf': typeof ApiGuidePdfRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
   '/api/tts': typeof ApiTtsRoute
@@ -167,6 +176,7 @@ export interface FileRouteTypes {
     | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
+    | '/api/guide-pdf'
     | '/api/pocket-tts'
     | '/api/transcribe'
     | '/api/tts'
@@ -184,6 +194,7 @@ export interface FileRouteTypes {
     | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
+    | '/api/guide-pdf'
     | '/api/pocket-tts'
     | '/api/transcribe'
     | '/api/tts'
@@ -201,6 +212,7 @@ export interface FileRouteTypes {
     | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
+    | '/api/guide-pdf'
     | '/api/pocket-tts'
     | '/api/transcribe'
     | '/api/tts'
@@ -219,6 +231,7 @@ export interface RootRouteChildren {
   ApiElevenlabsVoicesRoute: typeof ApiElevenlabsVoicesRoute
   ApiExpandRoute: typeof ApiExpandRoute
   ApiGradiumVoicesRoute: typeof ApiGradiumVoicesRoute
+  ApiGuidePdfRoute: typeof ApiGuidePdfRoute
   ApiPocketTtsRoute: typeof ApiPocketTtsRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
   ApiTtsRoute: typeof ApiTtsRoute
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGradiumVoicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/guide-pdf': {
+      id: '/api/guide-pdf'
+      path: '/api/guide-pdf'
+      fullPath: '/api/guide-pdf'
+      preLoaderRoute: typeof ApiGuidePdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/pocket-tts': {
       id: '/api/pocket-tts'
       path: '/api/pocket-tts'
@@ -347,6 +367,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiElevenlabsVoicesRoute: ApiElevenlabsVoicesRoute,
   ApiExpandRoute: ApiExpandRoute,
   ApiGradiumVoicesRoute: ApiGradiumVoicesRoute,
+  ApiGuidePdfRoute: ApiGuidePdfRoute,
   ApiPocketTtsRoute: ApiPocketTtsRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,
   ApiTtsRoute: ApiTtsRoute,

@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { authFetch } from "@/lib/auth-fetch";
 
-const GUIDE_FILE = "guide-invincible-voice.pdf";
-
-/** Downloads the guide from private storage, through a short-lived link only a signed-in user can create. */
+/** Downloads the guide from private storage, through a short-lived link our server gives signed-in users. */
 export function GuidePdfButton() {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -13,11 +11,10 @@ export function GuidePdfButton() {
     setLoading(true);
     setFailed(false);
     try {
-      const { data, error } = await supabase.storage
-        .from("guides")
-        .createSignedUrl(GUIDE_FILE, 60, { download: GUIDE_FILE });
-      if (error) throw error;
-      window.location.assign(data.signedUrl);
+      const response = await authFetch("/api/guide-pdf");
+      if (!response.ok) throw new Error(`guide_pdf_${response.status}`);
+      const { url } = (await response.json()) as { url: string };
+      window.location.assign(url);
     } catch (error) {
       console.error("Guide download failed", error);
       setFailed(true);

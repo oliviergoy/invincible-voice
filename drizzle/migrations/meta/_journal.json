@@ -43,6 +43,13 @@
       "when": 1798552712459,
       "tag": "0005_guide_pdf_signed_in_read",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798553214599,
+      "tag": "0006_close_direct_guide_access",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
-"""The guide PDF downloads for a signed-in user and is refused to a visitor without a session."""
+"""The guide PDF downloads for a signed-in user and is refused to a visitor without a session.
+Nobody, signed in or not, reaches the storage space directly."""
 import asyncio, os, urllib.error, urllib.request
 from pathlib import Path
 from playwright.async_api import async_playwright, expect
@@ -9,8 +10,11 @@ URL = ENV["SUPABASE_URL"].strip('"')
 KEY = ENV["SUPABASE_PUBLISHABLE_KEY"].strip('"')
 FILE = "guides/guide-invincible-voice.pdf"
 
-def visitor(url, data=None):
-    req = urllib.request.Request(url, data=data, headers={"apikey": KEY, "content-type": "application/json"})
+def visitor(url, data=None, token=None):
+    headers = {"apikey": KEY, "content-type": "application/json"}
+    if token:
+        headers["authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, data=data, headers=headers)
     try:
         with urllib.request.urlopen(req) as r:
             return r.status, r.read()
@@ -29,6 +33,9 @@ async def main():
         status, body = visitor(url, data)
         assert status >= 400 and not body.startswith(b"%PDF"), (name, status)
         print("visitor refused:", name, status)
+    status, _ = visitor("http://localhost:8080/api/guide-pdf")
+    assert status == 401, status
+    print("visitor refused: app link", status)
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         try:
@@ -48,8 +55,20 @@ async def main():
                     assert content.startswith(b"%PDF") and len(content) > 100_000
                     await expect(button).to_be_enabled()
                     print("signed-in download ok:", size["width"], len(content))
+                    token = await page.evaluate("""() => JSON.parse(localStorage.getItem(
+                        Object.keys(localStorage).find((k) => k.endsWith('-auth-token')))).access_token""")
+                    for name, url, data in [
+                        ("direct object", f"{URL}/storage/v1/object/{FILE}", None),
+                        ("own signed link", f"{URL}/storage/v1/object/sign/{FILE}", b'{"expiresIn":60}'),
+                    ]:
+                        status, body = visitor(url, data, token)
+                        assert status >= 400 and not body.startswith(b"%PDF"), (name, status)
+                        print("signed-in user refused:", name, status)
+                    status, body = visitor(f"{URL}/storage/v1/object/list/guides", b'{"prefix":"","limit":10}', token)
+                    assert body == b"[]" or status >= 400, (status, len(body))
+                    print("signed-in user sees no files:", status)
                     # A refused link shows a message instead of doing nothing.
-                    await context.route("**/storage/v1/object/sign/**", lambda r: r.fulfill(status=500, json={"message": "x"}))
+                    await context.route("**/api/guide-pdf", lambda r: r.fulfill(status=500, json={"message": "x"}))
                     await button.click()
                     await expect(page.get_by_role("alert")).to_contain_text("Réessayez")
                     if os.environ.get("SHOT"):
