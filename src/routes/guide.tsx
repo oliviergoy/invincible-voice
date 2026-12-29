@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Download, Eye, Mic, Monitor, Smartphone, Star, Tablet } from "lucide-react";
+import { ArrowRight, Check, Eye, Mic, Monitor, Smartphone, Star, Tablet } from "lucide-react";
 import { AppHeader } from "@/components/Brand";
 import { AiApiGuide } from "@/components/AiApiHelp";
+import { GuidePdfButton } from "@/components/GuidePdfButton";
 import askAsset from "@/assets/guide/ask-ipad-20261217.png.asset.json";
 import direAsset from "@/assets/guide/dire-ipad-20261217.png.asset.json";
 import fullscreenAsset from "@/assets/guide/plein-ecran-ipad-20261217.png.asset.json";
@@ -292,13 +293,7 @@ function GuidePage() {
               <Link to="/dire" className="btn btn-primary min-h-[52px]">
                 Ouvrir Invincible Voice <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
-              <a
-                href="/guide-invincible-voice.pdf?v=20261217-guide-complet"
-                download="guide-invincible-voice.pdf"
-                className="btn btn-secondary min-h-[52px] bg-card"
-              >
-                <Download className="h-5 w-5" aria-hidden="true" /> Télécharger le PDF
-              </a>
+              <GuidePdfButton />
             </div>
             <p className="max-w-[410px] text-[15px] leading-relaxed text-muted">
               Ouvrez <strong className="text-ink">myinvinciblevoice.com</strong> dans votre navigateur et connectez-vous avec Google.

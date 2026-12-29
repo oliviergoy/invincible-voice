@@ -1,0 +1,64 @@
+"""The guide PDF downloads for a signed-in user and is refused to a visitor without a session."""
+import asyncio, os, urllib.error, urllib.request
+from pathlib import Path
+from playwright.async_api import async_playwright, expect
+from lovable_playwright_defaults import signed_in_context
+expect.set_options(timeout=15000)
+ENV = dict(l.strip().split("=", 1) for l in Path(".env").read_text().splitlines() if "=" in l)
+URL = ENV["SUPABASE_URL"].strip('"')
+KEY = ENV["SUPABASE_PUBLISHABLE_KEY"].strip('"')
+FILE = "guides/guide-invincible-voice.pdf"
+
+def visitor(url, data=None):
+    req = urllib.request.Request(url, data=data, headers={"apikey": KEY, "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+async def main():
+    status, body = visitor("http://localhost:8080/guide-invincible-voice.pdf")
+    assert not body.startswith(b"%PDF"), "old public copy still served"
+    print("old public address:", status)
+    for name, url, data in [
+        ("public object", f"{URL}/storage/v1/object/public/{FILE}", None),
+        ("direct object", f"{URL}/storage/v1/object/{FILE}", None),
+        ("signed link", f"{URL}/storage/v1/object/sign/{FILE}", b'{"expiresIn":60}'),
+    ]:
+        status, body = visitor(url, data)
+        assert status >= 400 and not body.startswith(b"%PDF"), (name, status)
+        print("visitor refused:", name, status)
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        try:
+            for size in ({"width": 1280, "height": 1800}, {"width": 390, "height": 844}):
+                context = await signed_in_context(browser, viewport=size)
+                page = await context.new_page()
+                page.on("pageerror", lambda e: print("PAGEERROR", str(e)[:200]))
+                try:
+                    await page.goto("http://localhost:8080/guide")
+                    button = page.get_by_role("button", name="Télécharger le PDF", exact=True)
+                    await expect(button).to_be_visible()
+                    async with page.expect_download() as info:
+                        await button.click()
+                    download = await info.value
+                    content = Path(await download.path()).read_bytes()
+                    assert download.suggested_filename == "guide-invincible-voice.pdf"
+                    assert content.startswith(b"%PDF") and len(content) > 100_000
+                    await expect(button).to_be_enabled()
+                    print("signed-in download ok:", size["width"], len(content))
+                    # A refused link shows a message instead of doing nothing.
+                    await context.route("**/storage/v1/object/sign/**", lambda r: r.fulfill(status=500, json={"message": "x"}))
+                    await button.click()
+                    await expect(page.get_by_role("alert")).to_contain_text("Réessayez")
+                    if os.environ.get("SHOT"):
+                        await page.screenshot(path=f"{os.environ['SHOT']}/{size['width']}.png")
+                except Exception:
+                    print((await page.locator("body").aria_snapshot())[:1500])
+                    raise
+                finally:
+                    await context.close()
+        finally:
+            await browser.close()
+asyncio.run(main())
