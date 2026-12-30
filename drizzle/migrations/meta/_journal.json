@@ -50,6 +50,13 @@
       "when": 1798553214599,
       "tag": "0006_close_direct_guide_access",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798639973668,
+      "tag": "0007_configurable_phrase_history_limit",
+      "breakpoints": true
     }
   ]
 }

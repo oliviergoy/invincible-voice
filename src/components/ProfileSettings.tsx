@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { authFetch } from "@/lib/auth-fetch";
 import { recordWav } from "@/lib/record-wav";
@@ -11,6 +12,7 @@ import {
 } from "@/components/AiApiHelp";
 import { POCKET_DOWNLOAD_MB } from "@/lib/pocket-tts/models";
 import { PillGroup } from "@/components/Brand";
+import { DEFAULT_HISTORY_LIMIT, HISTORY_LIMITS, isHistoryLimit, type HistoryLimit } from "@/lib/phrase-history";
 
 type Form = {
   display_name: string;
@@ -19,6 +21,7 @@ type Form = {
   voice_id: string;
   gradium_voice_id: string;
   ai_provider: string;
+  history_limit: HistoryLimit;
   reader_rotated: boolean;
 };
 
@@ -99,6 +102,7 @@ function ChoiceField({ label, hint, children }: { label: string; hint?: React.Re
 }
 
 export function ProfileSettings() {
+  const queryClient = useQueryClient();
   const [userId, setUserId] = useState<string | null>(null);
   const [form, setForm] = useState<Form>({
     display_name: "",
@@ -107,6 +111,7 @@ export function ProfileSettings() {
     voice_id: "",
     gradium_voice_id: "",
     ai_provider: "anthropic",
+    history_limit: DEFAULT_HISTORY_LIMIT,
     reader_rotated: true,
   });
   const [hasAiKey, setHasAiKey] = useState(false);
@@ -133,6 +138,7 @@ export function ProfileSettings() {
           voice_id: s.voice_id,
           gradium_voice_id: s.gradium_voice_id,
           ai_provider: s.ai_provider,
+          history_limit: isHistoryLimit(s.history_limit) ? s.history_limit : DEFAULT_HISTORY_LIMIT,
           reader_rotated: s.reader_rotated,
         });
         setHasAiKey(!!s.ai_key);
@@ -195,6 +201,7 @@ export function ProfileSettings() {
     setAiKey("");
     setElKey("");
     setGradiumKey("");
+    await queryClient.invalidateQueries({ queryKey: ["phrase-history", userId] });
     setStatus("Enregistré ✓");
   };
 
@@ -355,6 +362,23 @@ export function ProfileSettings() {
             cet appareil.
           </p>
         )}
+      </Section>
+
+      <Section num="04" color="var(--ink)" title="Mon historique">
+        <ChoiceField
+          label="Phrases à conserver"
+          hint="50 par défaut. Les deux onglets partagent cet historique. Si vous réduisez ce nombre, les phrases les plus anciennes sont supprimées ; les favoris sont conservés."
+        >
+          <PillGroup
+            label="Nombre de phrases à conserver dans l’historique"
+            value={String(form.history_limit)}
+            onChange={(value) => {
+              const limit = Number(value);
+              if (isHistoryLimit(limit)) set("history_limit", limit);
+            }}
+            options={HISTORY_LIMITS.map((limit) => ({ value: String(limit), label: `${limit} phrases` }))}
+          />
+        </ChoiceField>
       </Section>
 
       <div className="flex items-center justify-end gap-4 pt-6">

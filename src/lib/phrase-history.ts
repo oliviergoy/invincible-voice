@@ -1,7 +1,13 @@
 import type { Tables } from "@/integrations/supabase/types";
 import { MAX_CHAT_MESSAGE_CHARS } from "@/lib/ai-input";
 
-export const MAX_HISTORY_PHRASES = 50;
+export const HISTORY_LIMITS = [50, 75, 100, 125] as const;
+export type HistoryLimit = (typeof HISTORY_LIMITS)[number];
+export const DEFAULT_HISTORY_LIMIT: HistoryLimit = 50;
+
+export function isHistoryLimit(value: unknown): value is HistoryLimit {
+  return typeof value === "number" && (HISTORY_LIMITS as readonly number[]).includes(value);
+}
 export const MAX_CONTEXT_EXCHANGES = 24;
 export type HistoryPhrase = Tables<"user_phrase_history">;
 

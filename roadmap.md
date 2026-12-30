@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Permettre de conserver 50 phrases par défaut, ou 75, 100 ou 125, dans Paramètres ; limite personnelle, suppression des plus anciennes et affichage vérifiés.
+
 - [x] Rendre l’historique accessible avec un bouton visible dans les deux onglets ; ouverture, sélection, passage entre les onglets et téléphone vérifiés sur les phrases enregistrées, sans les modifier.
 
 - [x] Conserver les 50 dernières phrases par compte dans les deux onglets, avec effacement confirmé ; persistance, modification, limite réelle, échec d’effacement, favoris et isolation vérifiés.

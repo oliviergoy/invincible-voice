@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_HISTORY_PHRASES, questionWithHistory } from "@/lib/phrase-history";
+import { DEFAULT_HISTORY_LIMIT, HISTORY_LIMITS, isHistoryLimit, questionWithHistory } from "@/lib/phrase-history";
 
 const phrase = (position: number, mode = "ask") => ({
   mode, sentence: `Réponse ${position}`, prompt: `Question ${position}`,
@@ -7,9 +7,14 @@ const phrase = (position: number, mode = "ask") => ({
 const exchanges = (text: string): unknown => JSON.parse(text.split("\n")[1] ?? "");
 
 describe("Personal phrase history", () => {
-  it("keeps the 50-phrase limit independent from the 24 exchanges given to the model", () => {
-    expect(MAX_HISTORY_PHRASES).toBe(50);
-    const sent = exchanges(questionWithHistory(Array.from({ length: 50 }, (_, i) => phrase(i)), "Suite"));
+  it("offers 50 by default and the four supported history limits", () => {
+    expect(DEFAULT_HISTORY_LIMIT).toBe(50);
+    expect(HISTORY_LIMITS).toEqual([50, 75, 100, 125]);
+    expect(HISTORY_LIMITS.every((limit) => isHistoryLimit(limit))).toBe(true);
+    expect(isHistoryLimit(51)).toBe(false);
+  });
+  it("keeps the default 50-phrase limit independent from the 24 exchanges given to the model", () => {
+    const sent = exchanges(questionWithHistory(Array.from({ length: DEFAULT_HISTORY_LIMIT }, (_, i) => phrase(i)), "Suite"));
     expect(sent).toHaveLength(24);
     expect(sent).toMatchObject({ 0: { question: "Question 26" }, 23: { reponse: "Réponse 49" } });
   });

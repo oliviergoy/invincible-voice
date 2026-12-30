@@ -175,7 +175,7 @@ function ParametresPage() {
 
       <ProfileSettings />
 
-      <Section num="04" color="var(--ink)" title="Mes documents">
+      <Section num="05" color="var(--ink)" title="Mes documents">
 
       <div className="mt-4">
         <div

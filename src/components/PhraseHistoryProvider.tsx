@@ -1,13 +1,14 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { MAX_HISTORY_PHRASES, type HistoryPhrase } from "@/lib/phrase-history";
+import { DEFAULT_HISTORY_LIMIT, isHistoryLimit, type HistoryLimit, type HistoryPhrase } from "@/lib/phrase-history";
 import type { Lang } from "@/lib/languages";
 import { Link } from "@tanstack/react-router";
 
 type NewPhrase = { mode: "dire" | "ask"; sentence: string; prompt: string };
 type HistoryState = {
   items: HistoryPhrase[];
+  limit: HistoryLimit;
   pending: boolean;
   failed: boolean;
   add: (phrase: NewPhrase) => Promise<unknown>;
@@ -24,12 +25,18 @@ export function PhraseHistoryProvider({ userId, children }: { userId: string; ch
   const query = useQuery({
     queryKey: key,
     queryFn: async () => {
+      const { data: settings, error: settingsError } = await supabase.from("user_settings")
+        .select("history_limit").eq("user_id", userId).maybeSingle();
+      if (settingsError) throw settingsError;
+      const storedLimit = settings?.history_limit;
+      const limit = isHistoryLimit(storedLimit) ? storedLimit : DEFAULT_HISTORY_LIMIT;
       const { data, error } = await supabase.from("user_phrase_history").select("*")
-        .eq("user_id", userId).order("position", { ascending: false }).limit(MAX_HISTORY_PHRASES);
+        .eq("user_id", userId).order("position", { ascending: false }).limit(limit);
       if (error) throw error;
-      return data.reverse();
+      return { items: data.reverse(), limit };
     },
   });
+  const limit = query.data?.limit ?? DEFAULT_HISTORY_LIMIT;
   const mutation = useMutation({
     mutationFn: async (action: { kind: "add"; phrase: NewPhrase } | { kind: "edit"; id: string; sentence: string } | { kind: "clear" }) => {
       if (action.kind === "add") {
@@ -46,7 +53,7 @@ export function PhraseHistoryProvider({ userId, children }: { userId: string; ch
       }
     },
     onSuccess: async (_, action) => {
-      if (action.kind === "clear") client.setQueryData(key, []);
+      if (action.kind === "clear") client.setQueryData(key, { items: [], limit });
       await client.invalidateQueries({ queryKey: key });
     },
   });
@@ -56,7 +63,7 @@ export function PhraseHistoryProvider({ userId, children }: { userId: string; ch
     try { return await mutation.mutateAsync(action); } finally { busy.current = false; }
   };
   return <HistoryContext.Provider value={{
-    items: query.data ?? [], pending: query.isPending || mutation.isPending,
+    items: query.data?.items ?? [], limit, pending: query.isPending || mutation.isPending,
     failed: query.isError || mutation.isError,
     add: (phrase) => run({ kind: "add", phrase }),
     edit: (id, sentence) => run({ kind: "edit", id, sentence }),
@@ -79,15 +86,15 @@ export function HistoryControls({ lang, mode, onSelect, disabled = false, onClea
   const otherCount = history.items.length - phrases.length;
   const labels = lang === "fr" ? {
     title: "Historique", clear: "Effacer", confirm: "Confirmer l’effacement", cancel: "Annuler",
-    note: "Les 50 dernières phrases des deux onglets sont conservées sur votre compte. Les favoris ne seront pas effacés.",
+    note: `Les ${history.limit} dernières phrases des deux onglets sont conservées sur votre compte. Les favoris ne seront pas effacés.`,
     error: "L’historique n’a pas pu être chargé ou enregistré. Vos phrases déjà sauvegardées sont conservées.", retry: "Réessayer l’historique",
   } : lang === "de" ? {
     title: "Verlauf", clear: "Verlauf löschen", confirm: "Löschen bestätigen", cancel: "Abbrechen",
-    note: "Die letzten 50 Sätze beider Ansichten werden in Ihrem Konto gespeichert. Favoriten werden nicht gelöscht.",
+    note: `Die letzten ${history.limit} Sätze beider Ansichten werden in Ihrem Konto gespeichert. Favoriten werden nicht gelöscht.`,
     error: "Der Verlauf konnte nicht geladen oder gespeichert werden. Gespeicherte Sätze bleiben erhalten.", retry: "Verlauf erneut versuchen",
   } : {
     title: "History", clear: "Clear history", confirm: "Confirm deletion", cancel: "Cancel",
-    note: "The last 50 phrases from both tabs are saved to your account. Favorites will not be deleted.",
+    note: `The last ${history.limit} phrases from both tabs are saved to your account. Favorites will not be deleted.`,
     error: "History could not be loaded or saved. Previously saved phrases are preserved.", retry: "Retry history",
   };
   const view = lang === "fr" ? "Voir" : lang === "de" ? "Verlauf anzeigen" : "View history";
@@ -96,7 +103,7 @@ export function HistoryControls({ lang, mode, onSelect, disabled = false, onClea
   const empty = lang === "fr" ? "Aucune phrase enregistrée dans cet onglet pour le moment." : lang === "de" ? "In dieser Ansicht sind noch keine Sätze gespeichert." : "No phrases saved in this tab yet.";
   return <section aria-label={labels.title} aria-busy={disabled || history.pending} className="mt-6 rounded-2xl border-2 px-4 py-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-[20px] font-semibold">{labels.title} · {history.items.length} / {MAX_HISTORY_PHRASES}</h2>
+      <h2 className="text-[20px] font-semibold">{labels.title} · {history.items.length} / {history.limit}</h2>
       <div className="ml-auto flex w-full items-stretch justify-end gap-3 sm:w-auto">
       <button type="button" className="btn btn-secondary min-h-[48px] min-w-0 flex-1 px-3 py-2 text-center sm:flex-none sm:px-5" aria-expanded={open} disabled={history.pending} onClick={() => setOpen((value) => !value)}>{open ? hide : view}</button>
       {confirm ? <div className="flex flex-wrap gap-3">

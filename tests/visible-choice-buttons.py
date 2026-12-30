@@ -41,6 +41,9 @@ async def main():
                 response = await route.fetch()
                 data = await response.json()
                 rows = data if isinstance(data, list) else [data]
+                if not rows:
+                    rows = [{'display_name': 'Utilisateur test', 'bio': '', 'voice_provider': 'pocket', 'voice_id': '', 'gradium_voice_id': '', 'ai_provider': 'anthropic', 'history_limit': 50, 'reader_rotated': True}]
+                    data = rows
                 for row in rows:
                     row['elevenlabs_key'] = 'test-key'
                     row['gradium_key'] = 'test-key'
@@ -49,7 +52,7 @@ async def main():
             else:
                 body = route.request.post_data_json
                 row = body[0] if isinstance(body, list) else body
-                saved.update({key: row[key] for key in ['voice_id', 'voice_provider', 'ai_provider']})
+                saved.update({key: row[key] for key in ['voice_id', 'voice_provider', 'ai_provider', 'history_limit']})
                 await route.fulfill(status=201, json=[])
         await page.route('**/rest/v1/user_settings*', settings)
         await page.route('**/api/elevenlabs-voices', lambda route: route.fulfill(json={'voices': [
@@ -62,6 +65,13 @@ async def main():
             await expect(page.get_by_role('heading', name='Paramètres', exact=True)).to_be_visible()
             await expect(page.get_by_label('Mon prénom et nom', exact=True)).not_to_have_value('')
             print('Paramètres et réglages enregistrés chargés OK')
+
+            history_group = page.get_by_role('group', name='Nombre de phrases à conserver dans l’historique', exact=True)
+            await expect(history_group.get_by_role('button')).to_have_count(4)
+            await expect(history_group.get_by_role('button', name='50 phrases', exact=True)).to_have_attribute('aria-pressed', 'true')
+            await history_group.get_by_role('button', name='100 phrases', exact=True).click()
+            await expect(history_group.get_by_role('button', name='100 phrases', exact=True)).to_have_attribute('aria-pressed', 'true')
+            print('Choix visible de la limite d’historique OK')
 
             ai_group = page.get_by_role('group', name='Service d’IA', exact=True)
             await ai_group.get_by_role('button', name='ChatGPT (OpenAI)', exact=True).click()
@@ -126,7 +136,8 @@ async def main():
             await page.reload(wait_until='domcontentloaded')
             await expect(eleven).to_have_value('el-long')
             await expect(ai_group.get_by_role('button', name='Grok (xAI)', exact=True)).to_have_attribute('aria-pressed', 'true')
-            print('Voix et service IA restaurés après enregistrement simulé et rechargement OK')
+            await expect(history_group.get_by_role('button', name='100 phrases', exact=True)).to_have_attribute('aria-pressed', 'true')
+            print('Voix, service IA et limite d’historique restaurés après enregistrement simulé et rechargement OK')
 
             await page.route('**/api/elevenlabs-voices', lambda route: route.fulfill(status=400, json={'error': 'missing_permission'}))
             await voice_group.get_by_role('button', name='Kyutai (Gradium)', exact=True).click()
@@ -175,6 +186,7 @@ async def main():
             print(await page.locator('body').aria_snapshot())
             await page.screenshot(path=str(SHOTS / 'failure.png'))
             raise
+        await page.unroute_all(behavior='ignoreErrors')
         await browser.close()
 
 asyncio.run(main())

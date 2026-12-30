@@ -113,6 +113,7 @@ export type Database = {
           elevenlabs_key: string
           gradium_key: string
           gradium_voice_id: string
+          history_limit: number
           reader_rotated: boolean
           reader_scale: number
           updated_at: string
@@ -129,6 +130,7 @@ export type Database = {
           elevenlabs_key?: string
           gradium_key?: string
           gradium_voice_id?: string
+          history_limit?: number
           reader_rotated?: boolean
           reader_scale?: number
           updated_at?: string
@@ -144,6 +146,7 @@ export type Database = {
           elevenlabs_key?: string
           gradium_key?: string
           gradium_voice_id?: string
+          history_limit?: number
           reader_rotated?: boolean
           reader_scale?: number
           updated_at?: string
