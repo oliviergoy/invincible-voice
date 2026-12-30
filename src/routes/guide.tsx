@@ -525,7 +525,7 @@ function GuidePage() {
                 {[
                   "Choisissez ElevenLabs, collez votre clé ElevenLabs, puis touchez Enregistrer.",
                   "Ouvrez Ma voix ElevenLabs et choisissez parmi les voix disponibles avec votre compte. L’identifiant est rempli automatiquement.",
-                  "Si votre voix n’apparaît pas, vous pouvez coller son identifiant dans Identifiant de ma voix. Touchez Enregistrer puis essayez Lire.",
+                  "Si votre voix n’apparaît pas, ajoutez-la d’abord à votre compte ElevenLabs, puis rouvrez les Paramètres pour la choisir. Touchez Enregistrer puis essayez Lire.",
                   "Si la liste ne se charge pas, vérifiez la clé et son autorisation Voices Read, puis touchez Réessayer les voix ElevenLabs.",
                 ].map((text, index) => (
                   <li key={text} className="flex items-start gap-3 text-[16px] leading-relaxed">

@@ -346,7 +346,7 @@ export function ProfileSettings() {
             />
             <Field
               label="Identifiant de ma voix"
-              hint="Rempli automatiquement quand vous choisissez une voix. Vous pouvez aussi coller un ID depuis ElevenLabs, rubrique Voices."
+              hint="Rempli automatiquement quand vous choisissez une voix. Vous pouvez aussi coller l’ID d’une voix déjà ajoutée à votre compte ElevenLabs, rubrique Voices."
             >
               <input
                 className={inputClass}
@@ -417,7 +417,7 @@ function ElevenLabsVoicePicker({ hasKey, version, value, onChange }: {
   if (error) return <div className="space-y-2"><p role="alert" className="text-[15px]" style={{ color: "var(--say)" }}>{error}</p><button type="button" className="btn btn-secondary" onClick={() => setRetry((n) => n + 1)}>Réessayer les voix ElevenLabs</button></div>;
   if (!voices) return <p className="text-[15px]" style={{ color: "var(--muted)" }}>Chargement des voix ElevenLabs…</p>;
   const selected = voices.find((voice) => voice.id === value);
-  return <Field label="Ma voix ElevenLabs" hint={selected?.description ?? (voices.length ? "Les voix disponibles avec votre compte ElevenLabs." : "Aucune voix disponible. Ajoutez une voix dans votre compte ElevenLabs, ou collez son identifiant ci-dessous.")}>
+  return <Field label="Ma voix ElevenLabs" hint={selected?.description ?? (voices.length ? "Les voix disponibles avec votre compte ElevenLabs." : "Aucune voix disponible. Ajoutez d’abord une voix dans votre compte ElevenLabs.")}>
     <select className={`${inputClass} min-h-[48px] w-full min-w-0 max-w-full`} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">Choisir une voix ElevenLabs</option>
       {value && !selected && <option value={value}>Voix enregistrée ({value})</option>}

@@ -6,6 +6,7 @@ afterEach(() => { globalThis.fetch = originalFetch; });
 const authorizedVoiceList = () => new Response(JSON.stringify([
   { uid: "test", name: "Voix test", language: "fr", is_catalog: false },
 ]));
+const authorizedElevenLabsList = () => Response.json({ voices: [{ voice_id: "test", name: "Voix test" }], has_more: false });
 
 for (const provider of ["gradium", "elevenlabs"] as const) {
   describe(provider, () => {
@@ -16,6 +17,9 @@ for (const provider of ["gradium", "elevenlabs"] as const) {
       globalThis.fetch = (async (input, init) => {
         if (provider === "gradium" && String(input).includes("/voices/")) {
           return authorizedVoiceList();
+        }
+        if (provider === "elevenlabs" && String(input).includes("/v2/voices")) {
+          return authorizedElevenLabsList();
         }
         requestedUrl = String(input);
         requestedBody = JSON.parse(String(init?.body));
@@ -40,6 +44,9 @@ for (const provider of ["gradium", "elevenlabs"] as const) {
       globalThis.fetch = (async (input) => {
         if (provider === "gradium" && String(input).includes("/voices/")) {
           return authorizedVoiceList();
+        }
+        if (provider === "elevenlabs" && String(input).includes("/v2/voices")) {
+          return authorizedElevenLabsList();
         }
         return new Response(new ReadableStream({
           start(c) { c.enqueue(new Uint8Array([1, 2])); },

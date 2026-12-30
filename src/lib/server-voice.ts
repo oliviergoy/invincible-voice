@@ -133,10 +133,14 @@ export async function createGradiumVoice(
   return { error: "upstream_error", status: 502 };
 }
 
-async function authorizedGradiumVoice(
+/** The saved voice id is written by the caller: it only reaches a provider once found in the account's own list. */
+async function authorizedVoice(
   voice: ActiveVoice,
 ): Promise<{ voiceId: string; name: string } | { error: string; status: number }> {
-  const listed = await listGradiumVoices(voice.key);
+  const listed =
+    voice.provider === "gradium"
+      ? await listGradiumVoices(voice.key)
+      : await listElevenLabsVoices(voice.key);
   if ("error" in listed) return listed;
   const match = listed.voices.find((candidate) => candidate.id === voice.voiceId);
   return match
@@ -145,16 +149,8 @@ async function authorizedGradiumVoice(
 }
 
 export async function voiceName(voice: ActiveVoice): Promise<string | null> {
-  if (voice.provider === "gradium") {
-    const authorized = await authorizedGradiumVoice(voice);
-    return "error" in authorized ? null : authorized.name;
-  }
-  const r = await fetch(
-    `https://api.elevenlabs.io/v1/voices/${encodeURIComponent(voice.voiceId)}`,
-    { headers: { "xi-api-key": voice.key } },
-  );
-  if (!r.ok) return null;
-  return ((await r.json()) as { name?: string }).name ?? "Ma voix";
+  const authorized = await authorizedVoice(voice);
+  return "error" in authorized ? null : authorized.name || "Ma voix";
 }
 
 const GRADIUM_FREE_PLAN_CHARS = 1500;
@@ -228,11 +224,11 @@ async function streamAudio(upstream: Response, sampleRate: number, text: string)
 }
 
 export async function synthesize(voice: ActiveVoice, text: string, stream = false, signal?: AbortSignal): Promise<Response> {
+  const authorized = await authorizedVoice(voice);
+  if ("error" in authorized) {
+    return new Response(authorized.error, { status: authorized.status });
+  }
   if (voice.provider === "gradium") {
-    const authorized = await authorizedGradiumVoice(voice);
-    if ("error" in authorized) {
-      return new Response(authorized.error, { status: authorized.status });
-    }
     const upstream = await fetch(`${GRADIUM_API}/speech/tts`, {
       method: "POST",
       ...(signal ? { signal } : {}),
@@ -260,7 +256,7 @@ export async function synthesize(voice: ActiveVoice, text: string, stream = fals
   }
 
   const upstream = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice.voiceId)}${stream ? "/stream?output_format=pcm_24000" : "?output_format=mp3_44100_128"}`,
+    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(authorized.voiceId)}${stream ? "/stream?output_format=pcm_24000" : "?output_format=mp3_44100_128"}`,
     {
       method: "POST",
       ...(signal ? { signal } : {}),
