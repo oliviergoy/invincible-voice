@@ -3,12 +3,13 @@ import { ArrowRight, Check, Eye, Mic, Monitor, Smartphone, Star, Tablet } from "
 import { AppHeader } from "@/components/Brand";
 import { AiApiGuide } from "@/components/AiApiHelp";
 import { GuidePdfButton } from "@/components/GuidePdfButton";
-import askAsset from "@/assets/guide/ask-ipad-20261217.png.asset.json";
-import direAsset from "@/assets/guide/dire-ipad-20261217.png.asset.json";
-import fullscreenAsset from "@/assets/guide/plein-ecran-ipad-20261217.png.asset.json";
-import gradiumAsset from "@/assets/guide/gradium-ipad-20261217.png.asset.json";
-import elevenlabsAsset from "@/assets/guide/elevenlabs-ipad-20261217.png.asset.json";
-import favoritesAsset from "@/assets/guide/favoris-ipad-20261217.png.asset.json";
+import askAsset from "@/assets/guide/ask-ipad-20261230.png.asset.json";
+import direAsset from "@/assets/guide/dire-ipad-20261230.png.asset.json";
+import fullscreenAsset from "@/assets/guide/plein-ecran-ipad-20261230.png.asset.json";
+import gradiumAsset from "@/assets/guide/gradium-ipad-20261230.png.asset.json";
+import elevenlabsAsset from "@/assets/guide/elevenlabs-ipad-20261230.png.asset.json";
+import favoritesAsset from "@/assets/guide/favoris-ipad-20261230.png.asset.json";
+import historyAsset from "@/assets/guide/historique-ipad-20261230.png.asset.json";
 
 export const Route = createFileRoute("/guide")({
   staticData: { sitemap: true },
@@ -19,12 +20,12 @@ export const Route = createFileRoute("/guide")({
       {
         name: "description",
         content:
-          "Prenez en main Invincible Voice étape par étape : questions, phrases, voix, plein écran, favoris et réglages personnels.",
+          "Prenez en main Invincible Voice étape par étape : questions, phrases, voix, plein écran, favoris, historique et réglages personnels.",
       },
       { property: "og:title", content: "Invincible Voice — Guide d'utilisation" },
       {
         property: "og:description",
-        content: "Le guide illustré d'Invincible Voice : questions, phrases, voix, plein écran et favoris personnels.",
+        content: "Le guide illustré d'Invincible Voice : questions, phrases, voix, plein écran, favoris et historique personnel.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -139,6 +140,7 @@ const chapterLinks: Array<{ id: string; number: string; label: string; accent: A
   { id: "guide-07", number: "07", label: "Pocket TTS sans clé", accent: "blue" },
   { id: "guide-08", number: "08", label: "Gradium et ElevenLabs", accent: "orange" },
   { id: "guide-09", number: "09", label: "Commande oculaire", accent: "ink" },
+  { id: "guide-10", number: "10", label: "Historique : 50 à 125 phrases", accent: "blue" },
 ];
 
 function GuideContents() {
@@ -306,7 +308,7 @@ function GuidePage() {
         <MicNotice />
         <GuideContents />
         <p className="mt-5 text-[14px] leading-relaxed text-muted">
-          Mise à jour du 17 décembre 2026. Les six illustrations montrent l’application sur iPad avec des exemples fictifs et des voix de démonstration.
+          Mise à jour du 30 décembre 2026. Les sept illustrations montrent l’application sur iPad avec des exemples fictifs et des voix de démonstration.
         </p>
 
         <section id="guide-start" className="mt-8 scroll-mt-6 rounded-[24px] border-2 border-ink bg-ink p-5 text-paper sm:p-8" aria-labelledby="guide-start-title">
@@ -340,7 +342,7 @@ function GuidePage() {
           alt="Vue sur iPad du mode Demandez-moi avec une question, une réponse bleue et les boutons d'action."
           accent="blue"
           tips={[
-            "Choisissez Français, English ou Deutsch, puis Bref ou Long. L’IA répond dans la langue choisie ; Deutsch permet une réponse en allemand même à une question écrite en français.",
+            "Choisissez Français, English ou Deutsch, puis Bref ou Long. Bref est sélectionné par défaut ; Long donne une réponse plus développée. L’IA répond dans la langue choisie, y compris en allemand avec Deutsch.",
             "Écrivez la question ou touchez le micro pour la dicter. Autorisez le micro, touchez-le à nouveau pour arrêter, vérifiez la transcription puis touchez Envoyer. Votre clé IA doit être enregistrée.",
             "La réponse apparaît en bleu : modifiez-la, écoutez-la, affichez-la en plein écran ou touchez l’étoile pour la garder en favori.",
           ]}
@@ -357,7 +359,7 @@ function GuidePage() {
           tips={[
             "Tel quel conserve exactement vos mots, sans IA et sans traduction. Améliorer formule une phrase à partir de mots-clés avec votre IA. Choisissez Français, English ou Deutsch ; en allemand, Améliorer propose une phrase en allemand.",
             "Écrivez vos mots ou votre phrase dans le champ du bas, puis touchez Générer.",
-            "Vérifiez la phrase orange, modifiez-la avec Éditer, puis touchez Lire. Stop interrompt la lecture. L’étoile garde une phrase en favori ; sélectionnez une ancienne phrase pour la réafficher.",
+            "Vérifiez la phrase orange, modifiez-la avec Éditer, puis touchez Lire. Stop interrompt la lecture. L’étoile garde une phrase en favori ; dans Historique, Voir permet de sélectionner une ancienne phrase.",
           ]}
         />
 
@@ -569,6 +571,40 @@ function GuidePage() {
               </p>
             </div>
           </div>
+        </section>
+
+        <section id="guide-10" className="mt-8 scroll-mt-6 rounded-[24px] border-2 border-ask bg-card p-5 sm:p-8" aria-labelledby="guide-10-title">
+          <ChapterHeading
+            id="guide-10-title"
+            number="10"
+            title="Retrouvez et gérez votre historique"
+            description="Je veux te dire et Demandez-moi partagent les dernières phrases enregistrées sur votre compte. Vous choisissez combien en conserver."
+            accent="blue"
+          />
+          <div className="mt-7 grid items-start gap-7 md:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
+            <img
+              src={historyAsset.url}
+              alt="Vue sur iPad des paramètres Mon historique avec les boutons 50, 75, 100 et 125 phrases."
+              width={868}
+              height={1228}
+              loading="lazy"
+              className="mx-auto block h-auto w-full max-w-[400px] rounded-[18px] border-2 border-ink"
+            />
+            <ol className="grid gap-4">
+              {[
+                ["Retrouvez une phrase", "Dans Je veux te dire ou Demandez-moi, touchez Voir à côté d’Historique. Touchez une phrase pour la réafficher, puis modifiez-la, lisez-la ou ajoutez-lui une étoile."],
+                ["Choisissez la limite", "Dans Paramètres → Mon historique, choisissez 50, 75, 100 ou 125 phrases, puis touchez Enregistrer. La valeur par défaut est 50."],
+                ["Effacez si vous le souhaitez", "Effacer vide l’historique après confirmation. Si vous réduisez la limite, les phrases les plus anciennes sont supprimées. Vos favoris sont conservés dans les deux cas."],
+              ].map(([title, text], index) => (
+                <li key={title} className="rounded-[18px] bg-paper p-5">
+                  <NumberBadge number={index + 1} small />
+                  <h3 className="mt-3 font-display text-[21px]">{title}</h3>
+                  <p className="mt-2 text-[16px] leading-relaxed text-muted">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <Link to="/parametres" className="btn btn-ask mt-6 min-h-[52px]">Régler mon historique <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
         </section>
 
         <section className="mt-10 rounded-[24px] border-2 border-ink bg-ink p-6 text-center text-paper sm:p-10" aria-labelledby="guide-play-title">

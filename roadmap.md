@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Actualiser la page Guide et son PDF de 15 pages avec sept captures iPad actuelles, « Bref » par défaut et le réglage de l’historique (50, 75, 100 ou 125) ; affichage et téléchargement vérifiés.
+
 - [x] Permettre de conserver 50 phrases par défaut, ou 75, 100 ou 125, dans Paramètres ; limite personnelle, suppression des plus anciennes et affichage vérifiés.
 
 - [x] Rendre l’historique accessible avec un bouton visible dans les deux onglets ; ouverture, sélection, passage entre les onglets et téléphone vérifiés sur les phrases enregistrées, sans les modifier.

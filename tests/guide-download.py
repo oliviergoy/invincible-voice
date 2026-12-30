@@ -44,9 +44,14 @@ async def main():
                 page = await context.new_page()
                 page.on("pageerror", lambda e: print("PAGEERROR", str(e)[:200]))
                 try:
-                    await page.goto("http://localhost:8080/guide")
+                    await page.goto("http://localhost:8080/guide", wait_until="domcontentloaded")
+                    await expect(page.get_by_role("heading", name="Prise en mains en 30 minutes chrono", exact=True)).to_be_visible()
                     button = page.get_by_role("button", name="Télécharger le PDF", exact=True)
                     await expect(button).to_be_visible()
+                    await expect(page.get_by_role("heading", name="Retrouvez et gérez votre historique", exact=True)).to_be_visible()
+                    await expect(page.get_by_text("Mise à jour du 30 décembre 2026.", exact=False)).to_be_visible()
+                    await expect(page.get_by_role("img", name="Vue sur iPad des paramètres Mon historique avec les boutons 50, 75, 100 et 125 phrases.", exact=True)).to_be_visible()
+                    print("guide page shows the updated history chapter and iPad illustration")
                     async with page.expect_download() as info:
                         await button.click()
                     download = await info.value
@@ -58,6 +63,9 @@ async def main():
                     for service in ("claude", "chatgpt", "mistral", "gemini", "deepseek", "grok"):
                         assert service in text, service
                     print("pdf lists the six AI services")
+                    for phrase in ("mon historique", "125 phrases", "bref est sélectionné par défaut"):
+                        assert phrase in text, phrase
+                    print("pdf explains the current history settings and default answer length")
                     await expect(button).to_be_enabled()
                     print("signed-in download ok:", size["width"], len(content))
                     token = await page.evaluate("""() => JSON.parse(localStorage.getItem(
