@@ -1,6 +1,6 @@
 # Project rules
 
-- Store a shared bounded phrase history in user_phrase_history with owner-only RLS and database-side trimming; use PhraseHistoryProvider for both screens and build bounded valid chat turns separately, so persistence never exceeds the model request limit or mixes accounts.
+- Store a shared bounded phrase history in user_phrase_history with owner-only RLS and database-side trimming; use PhraseHistoryProvider for both screens; `/api/chat` accepts only the new question, reads bounded earlier exchanges itself under the caller's RLS and quotes them inside the user message, never as assistant turns; why: persistence must not exceed the model limit or mix accounts, and callers must not fabricate model replies.
 
 - Share supported discussion languages through src/lib/languages.ts in UI and request validation; append the German instruction in both AI modes so input language cannot override the selected German output.
 

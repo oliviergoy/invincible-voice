@@ -10,7 +10,6 @@ import { useVoice } from "@/lib/use-voice";
 import { FavoriteStar } from "@/components/FavoritesProvider";
 import { LANGUAGE_OPTIONS, type Lang } from "@/lib/languages";
 import { HistoryControls, usePhraseHistory } from "@/components/PhraseHistoryProvider";
-import { historyChatMessages } from "@/lib/phrase-history";
 
 export const Route = createFileRoute("/ask")({
   staticData: { sitemap: true },
@@ -183,7 +182,7 @@ function Index() {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            messages: historyChatMessages(savedHistory.items, trimmed),
+            question: trimmed,
             lang,
             length,
             extraKnowledge: await getExtraKnowledge(),

@@ -1,24 +1,16 @@
 import { z } from "zod";
 import { LANGUAGE_CODES } from "@/lib/languages";
 
-export type ConversationMessage = { role: "user" | "assistant"; content: string };
+/** Everything a caller can influence reaches the model as user content: no other role exists here. */
+export type ConversationMessage = { role: "user"; content: string };
 
 export const MAX_CHAT_REFERENCE_CHARS = 120_000;
 export const MAX_EXPAND_REFERENCE_CHARS = 60_000;
-export const MAX_CHAT_MESSAGES = 50;
 export const MAX_CHAT_MESSAGE_CHARS = 20_000;
 
-const conversationMessage = z.object({
-  role: z.enum(["user", "assistant"]),
-  content: z.string().trim().min(1).max(MAX_CHAT_MESSAGE_CHARS),
-});
-
-export const chatRequestSchema = z.object({
-  messages: z
-    .array(conversationMessage)
-    .min(1)
-    .max(MAX_CHAT_MESSAGES)
-    .refine((messages) => messages.some((message) => message.role === "user")),
+/** The caller sends only the new question; the server loads earlier exchanges and assigns roles. */
+export const chatRequestSchema = z.strictObject({
+  question: z.string().trim().min(1).max(MAX_CHAT_MESSAGE_CHARS),
   lang: z.enum(LANGUAGE_CODES).optional(),
   length: z.enum(["brief", "long"]).optional(),
   extraKnowledge: z.string().max(MAX_CHAT_REFERENCE_CHARS).optional(),
@@ -39,17 +31,8 @@ export function addReferenceDocuments(
   const extra = extraKnowledge?.trim();
   if (!extra) return messages;
 
-  let lastUserIndex = -1;
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (messages[index]?.role === "user") {
-      lastUserIndex = index;
-      break;
-    }
-  }
-  if (lastUserIndex === -1) return messages;
-
   return messages.map((message, index) =>
-    index === lastUserIndex
+    index === messages.length - 1
       ? {
           ...message,
           content:

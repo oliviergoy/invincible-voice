@@ -27,8 +27,6 @@ describe("Gemini", () => {
       settings("gemini"),
       "Réponds en français.",
       [
-        { role: "user", content: "Comment vas-tu ?" },
-        { role: "assistant", content: "Bien." },
         { role: "user", content: "Et demain ?" },
       ],
       100,
@@ -45,8 +43,8 @@ describe("Gemini", () => {
       generationConfig: { maxOutputTokens: number; thinkingConfig: { thinkingLevel: string } };
     };
     expect(body.systemInstruction.parts[0]?.text).toBe("Réponds en français.");
-    expect(body.contents.map((message) => message.role)).toEqual(["user", "model", "user"]);
-    expect(body.contents[2]?.parts[0]?.text).toBe("Et demain ?");
+    expect(body.contents.map((message) => message.role)).toEqual(["user"]);
+    expect(body.contents[0]?.parts[0]?.text).toBe("Et demain ?");
     expect(body.generationConfig).toEqual({ maxOutputTokens: 400, thinkingConfig: { thinkingLevel: "low" } });
   });
 

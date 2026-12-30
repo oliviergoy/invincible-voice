@@ -20,8 +20,8 @@ describe("Reference document budgets", () => {
   it("keeps chat documents inside its separate server limit, including headings and separators", () => {
     const extraKnowledge = buildExtraKnowledge(docs);
     expect(extraKnowledge.length).toBe(MAX_CHAT_REFERENCE_CHARS);
-    expect(chatRequestSchema.safeParse({ messages: [{ role: "user", content: "Comment vas-tu ?" }], extraKnowledge }).success).toBe(true);
-    expect(chatRequestSchema.safeParse({ messages: [{ role: "user", content: "Comment vas-tu ?" }], extraKnowledge: extraKnowledge + "x" }).success).toBe(false);
+    expect(chatRequestSchema.safeParse({ question: "Comment vas-tu ?", extraKnowledge }).success).toBe(true);
+    expect(chatRequestSchema.safeParse({ question: "Comment vas-tu ?", extraKnowledge: extraKnowledge + "x" }).success).toBe(false);
   });
 
   it("does not change short documents or exceed the budget with a long document name", () => {

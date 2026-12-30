@@ -1,5 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import type { ConversationMessage } from "@/lib/ai-input";
 
 export type UserSettings = Database["public"]["Tables"]["user_settings"]["Row"];
 
@@ -18,10 +19,12 @@ export function jsonResponse(body: unknown, status = 200) {
   });
 }
 
-/** Verifies the caller's session and loads their personal settings. */
+/** Verifies the caller's session and loads their personal settings. `supabase` acts as the caller, under RLS. */
 export async function getUserContext(
   request: Request,
-): Promise<{ userId: string; settings: UserSettings | null } | Response> {
+): Promise<
+  { userId: string; settings: UserSettings | null; supabase: SupabaseClient<Database> } | Response
+> {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   const auth = request.headers.get("authorization") ?? "";
@@ -41,7 +44,7 @@ export async function getUserContext(
     .select("*")
     .eq("user_id", userId)
     .maybeSingle();
-  return { userId, settings: settings ?? null };
+  return { userId, settings: settings ?? null, supabase };
 }
 
 /** Names the failures the user can fix themselves: a refused key, an account without an API plan, or without credit. */
@@ -72,8 +75,6 @@ async function withBusyRetry(send: () => Promise<Response>): Promise<Response> {
   await new Promise((resolve) => setTimeout(resolve, BUSY_RETRY_DELAY_MS));
   return send();
 }
-
-type Msg = { role: "user" | "assistant"; content: string };
 
 /** Mistral answers with plain text, or with a list of parts where the reasoning comes before the answer: keep only the answer. */
 export function mistralText(content: unknown): string {
@@ -125,7 +126,7 @@ export function grokText(output: unknown): string {
 export async function callUserAI(
   settings: UserSettings | null,
   system: string,
-  messages: Msg[],
+  messages: ConversationMessage[],
   maxTokens: number,
 ): Promise<{ text: string } | { error: string; status: number }> {
   const aiKey = settings?.ai_key?.trim();
@@ -186,7 +187,7 @@ export async function callUserAI(
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: messages.map((message) => ({
-            role: message.role === "assistant" ? "model" : "user",
+            role: message.role,
             parts: [{ text: message.content }],
           })),
           generationConfig: {
