@@ -53,6 +53,11 @@ async def main():
                     content = Path(await download.path()).read_bytes()
                     assert download.suggested_filename == "guide-invincible-voice.pdf"
                     assert content.startswith(b"%PDF") and len(content) > 100_000
+                    import io, pypdf
+                    text = "\n".join((pg.extract_text() or "") for pg in pypdf.PdfReader(io.BytesIO(content)).pages).lower()
+                    for service in ("claude", "chatgpt", "mistral", "gemini", "deepseek", "grok"):
+                        assert service in text, service
+                    print("pdf lists the six AI services")
                     await expect(button).to_be_enabled()
                     print("signed-in download ok:", size["width"], len(content))
                     token = await page.evaluate("""() => JSON.parse(localStorage.getItem(
