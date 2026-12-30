@@ -20,6 +20,7 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiElevenlabsVoicesRouteImport } from './routes/api/elevenlabs-voices'
 import { Route as ApiExpandRouteImport } from './routes/api/expand'
 import { Route as ApiGradiumVoicesRouteImport } from './routes/api/gradium-voices'
+import { Route as ApiGuideRouteImport } from './routes/api/guide'
 import { Route as ApiGuidePdfRouteImport } from './routes/api/guide-pdf'
 import { Route as ApiPocketTtsRouteImport } from './routes/api/pocket-tts'
 import { Route as ApiTranscribeRouteImport } from './routes/api/transcribe'
@@ -81,6 +82,11 @@ const ApiGradiumVoicesRoute = ApiGradiumVoicesRouteImport.update({
   path: '/api/gradium-voices',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGuideRoute = ApiGuideRouteImport.update({
+  id: '/api/guide',
+  path: '/api/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGuidePdfRoute = ApiGuidePdfRouteImport.update({
   id: '/api/guide-pdf',
   path: '/api/guide-pdf',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
+  '/api/guide': typeof ApiGuideRoute
   '/api/guide-pdf': typeof ApiGuidePdfRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
+  '/api/guide': typeof ApiGuideRoute
   '/api/guide-pdf': typeof ApiGuidePdfRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/api/elevenlabs-voices': typeof ApiElevenlabsVoicesRoute
   '/api/expand': typeof ApiExpandRoute
   '/api/gradium-voices': typeof ApiGradiumVoicesRoute
+  '/api/guide': typeof ApiGuideRoute
   '/api/guide-pdf': typeof ApiGuidePdfRoute
   '/api/pocket-tts': typeof ApiPocketTtsRoute
   '/api/transcribe': typeof ApiTranscribeRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
+    | '/api/guide'
     | '/api/guide-pdf'
     | '/api/pocket-tts'
     | '/api/transcribe'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
+    | '/api/guide'
     | '/api/guide-pdf'
     | '/api/pocket-tts'
     | '/api/transcribe'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/api/elevenlabs-voices'
     | '/api/expand'
     | '/api/gradium-voices'
+    | '/api/guide'
     | '/api/guide-pdf'
     | '/api/pocket-tts'
     | '/api/transcribe'
@@ -231,6 +243,7 @@ export interface RootRouteChildren {
   ApiElevenlabsVoicesRoute: typeof ApiElevenlabsVoicesRoute
   ApiExpandRoute: typeof ApiExpandRoute
   ApiGradiumVoicesRoute: typeof ApiGradiumVoicesRoute
+  ApiGuideRoute: typeof ApiGuideRoute
   ApiGuidePdfRoute: typeof ApiGuidePdfRoute
   ApiPocketTtsRoute: typeof ApiPocketTtsRoute
   ApiTranscribeRoute: typeof ApiTranscribeRoute
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGradiumVoicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/guide': {
+      id: '/api/guide'
+      path: '/api/guide'
+      fullPath: '/api/guide'
+      preLoaderRoute: typeof ApiGuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/guide-pdf': {
       id: '/api/guide-pdf'
       path: '/api/guide-pdf'
@@ -367,6 +387,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiElevenlabsVoicesRoute: ApiElevenlabsVoicesRoute,
   ApiExpandRoute: ApiExpandRoute,
   ApiGradiumVoicesRoute: ApiGradiumVoicesRoute,
+  ApiGuideRoute: ApiGuideRoute,
   ApiGuidePdfRoute: ApiGuidePdfRoute,
   ApiPocketTtsRoute: ApiPocketTtsRoute,
   ApiTranscribeRoute: ApiTranscribeRoute,

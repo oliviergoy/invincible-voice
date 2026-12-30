@@ -36,6 +36,9 @@ async def main():
     status, _ = visitor("http://localhost:8080/api/guide-pdf")
     assert status == 401, status
     print("visitor refused: app link", status)
+    status, body = visitor("http://localhost:8080/api/guide")
+    assert status == 401 and b"<" not in body, status
+    print("visitor refused: guide text", status)
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         try:
@@ -84,6 +87,11 @@ async def main():
                     await context.route("**/api/guide-pdf", lambda r: r.fulfill(status=500, json={"message": "x"}))
                     await button.click()
                     await expect(page.get_by_role("alert")).to_contain_text("Réessayez")
+                    await page.get_by_role("link", name="Connecter mon IA", exact=True).click()
+                    await expect(page).to_have_url("http://localhost:8080/parametres")
+                    await page.go_back()
+                    await expect(page.get_by_role("heading", name="Prise en mains en 30 minutes chrono", exact=True)).to_be_visible()
+                    print("guide links open inside the app")
                     if os.environ.get("SHOT"):
                         await page.screenshot(path=f"{os.environ['SHOT']}/{size['width']}.png")
                 except Exception:
