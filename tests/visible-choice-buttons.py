@@ -76,8 +76,12 @@ async def main():
             await expect(ai_group.get_by_role('button', name='DeepSeek', exact=True)).to_have_attribute('aria-pressed', 'true')
             await expect(page.get_by_role('heading', name='Connecter DeepSeek', exact=True)).to_be_visible()
             await expect(page.get_by_role('link', name='platform.deepseek.com', exact=True)).to_have_attribute('href', 'https://platform.deepseek.com/api_keys')
-            await expect(ai_group.get_by_role('button')).to_have_count(5)
-            print('Choix visibles des cinq services IA et consignes associées OK')
+            await ai_group.get_by_role('button', name='Grok (xAI)', exact=True).click()
+            await expect(ai_group.get_by_role('button', name='Grok (xAI)', exact=True)).to_have_attribute('aria-pressed', 'true')
+            await expect(page.get_by_role('heading', name='Connecter Grok (xAI)', exact=True)).to_be_visible()
+            await expect(page.get_by_role('link', name='console.x.ai', exact=True)).to_have_attribute('href', 'https://console.x.ai/')
+            await expect(ai_group.get_by_role('button')).to_have_count(6)
+            print('Choix visibles des six services IA et consignes associées OK')
 
             voice_group = page.get_by_role('group', name='Service de voix', exact=True)
             await voice_group.get_by_role('button', name='Kyutai (Gradium)', exact=True).click()
@@ -121,7 +125,7 @@ async def main():
             assert saved['voice_id'] == 'el-long'
             await page.reload(wait_until='domcontentloaded')
             await expect(eleven).to_have_value('el-long')
-            await expect(ai_group.get_by_role('button', name='DeepSeek', exact=True)).to_have_attribute('aria-pressed', 'true')
+            await expect(ai_group.get_by_role('button', name='Grok (xAI)', exact=True)).to_have_attribute('aria-pressed', 'true')
             print('Voix et service IA restaurés après enregistrement simulé et rechargement OK')
 
             await page.route('**/api/elevenlabs-voices', lambda route: route.fulfill(status=400, json={'error': 'missing_permission'}))

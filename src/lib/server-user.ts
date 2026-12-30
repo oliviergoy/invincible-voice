@@ -103,7 +103,25 @@ export function geminiText(content: unknown): string {
     .trim();
 }
 
-/** Calls the user's own Claude, ChatGPT, Mistral, Gemini or DeepSeek key. */
+/** Keeps Grok's visible answer from the Responses API output and drops reasoning items. */
+export function grokText(output: unknown): string {
+  if (!Array.isArray(output)) return "";
+  return output
+    .flatMap((item: unknown) => {
+      const entry = item as { type?: unknown; content?: unknown } | null;
+      if (!entry || entry.type !== "message" || !Array.isArray(entry.content)) return [];
+      return entry.content.map((part: unknown) => {
+        const p = part as { type?: unknown; text?: unknown } | null;
+        return p && (p.type === "output_text" || p.type === "text") && typeof p.text === "string"
+          ? p.text
+          : "";
+      });
+    })
+    .join("")
+    .trim();
+}
+
+/** Calls the user's own Claude, ChatGPT, Mistral, Gemini, DeepSeek or Grok key. */
 export async function callUserAI(
   settings: UserSettings | null,
   system: string,
@@ -206,6 +224,25 @@ export async function callUserAI(
     }
     const d = (await r.json()) as { choices?: Array<{ message?: { content?: string } }> };
     return { text: (d.choices?.[0]?.message?.content ?? "").trim() };
+  }
+
+  if (settings?.ai_provider === "grok") {
+    const r = await withBusyRetry(() => fetch("https://api.grok.com/v1/responses", {
+      method: "POST",
+      headers: { authorization: `Bearer ${aiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: "grok-4.7",
+        store: false,
+        max_output_tokens: maxTokens * 4,
+        reasoning: { effort: "low" },
+        input: [{ role: "system", content: system }, ...messages],
+      }),
+    }));
+    if (!r.ok) {
+      return aiFailure("Grok", r.status, await r.text());
+    }
+    const d = (await r.json()) as { output?: unknown; output_text?: string };
+    return { text: grokText(d.output) || (typeof d.output_text === "string" ? d.output_text.trim() : "") };
   }
 
   const r = await withBusyRetry(() => fetch("https://api.anthropic.com/v1/messages", {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { callUserAI, geminiText, type UserSettings } from "@/lib/server-user";
+import { callUserAI, geminiText, grokText, type UserSettings } from "@/lib/server-user";
 
 function settings(provider: string): UserSettings {
   return { ai_provider: provider, ai_key: "test-key" } as UserSettings;
@@ -155,5 +155,63 @@ describe("DeepSeek", () => {
     const result = await callUserAI(settings("deepseek"), "Système", [{ role: "user", content: "Bonjour" }], 100);
     expect(result).toEqual({ error: "ai_no_credit", status: 400 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Grok", () => {
+  it("uses the account key and Grok 4.7 through the Responses API without server storage", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json({
+      output: [
+        { type: "reasoning", encrypted_content: "opaque" },
+        { type: "message", role: "assistant", content: [{ type: "output_text", text: " Bonjour, tout va bien. " }] },
+      ],
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await callUserAI(
+      settings("grok"),
+      "Réponds en français.",
+      [{ role: "user", content: "Comment vas-tu ?" }],
+      200,
+    );
+
+    expect(result).toEqual({ text: "Bonjour, tout va bien." });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://api.grok.com/v1/responses");
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-key");
+    const body = JSON.parse(String(init.body)) as {
+      model: string;
+      store: boolean;
+      max_output_tokens: number;
+      reasoning: { effort: string };
+      input: Array<{ role: string; content: string }>;
+    };
+    expect(body.model).toBe("grok-4.7");
+    expect(body.store).toBe(false);
+    expect(body.max_output_tokens).toBe(800);
+    expect(body.reasoning).toEqual({ effort: "low" });
+    expect(body.input).toEqual([
+      { role: "system", content: "Réponds en français." },
+      { role: "user", content: "Comment vas-tu ?" },
+    ]);
+  });
+
+  it("keeps only visible message text from Grok responses", () => {
+    expect(grokText([
+      { type: "reasoning", content: [{ type: "output_text", text: "Interne" }] },
+      { type: "message", content: [{ type: "output_text", text: "Bonjour." }, { type: "output_text", text: " Merci." }] },
+    ])).toBe("Bonjour. Merci.");
+    expect(grokText(undefined)).toBe("");
+  });
+
+  it("reports a refused Grok key and an account without credits", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('{"error":"Invalid API key"}', { status: 401 })));
+    expect(await callUserAI(settings("grok"), "Système", [{ role: "user", content: "Bonjour" }], 100))
+      .toEqual({ error: "ai_key_rejected", status: 400 });
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('{"error":"Your team does not have any credits"}', { status: 403 })));
+    expect(await callUserAI(settings("grok"), "Système", [{ role: "user", content: "Bonjour" }], 100))
+      .toEqual({ error: "ai_no_credit", status: 400 });
   });
 });

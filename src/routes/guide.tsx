@@ -133,7 +133,7 @@ const chapterCards: Array<{
 ];
 
 const chapterLinks: Array<{ id: string; number: string; label: string; accent: Accent }> = [
-  { id: "guide-04", number: "04", label: "Claude, ChatGPT, Mistral, Gemini et DeepSeek", accent: "blue" },
+  { id: "guide-04", number: "04", label: "Claude, ChatGPT, Mistral, Gemini, DeepSeek et Grok", accent: "blue" },
   { id: "guide-05", number: "05", label: "Profil et documents", accent: "orange" },
   { id: "guide-06", number: "06", label: "Favoris", accent: "orange" },
   { id: "guide-07", number: "07", label: "Pocket TTS sans clé", accent: "blue" },
@@ -316,7 +316,7 @@ function GuidePage() {
             {[
               ["Ouvrez l’application", "Ouvrez myinvinciblevoice.com dans votre navigateur et touchez Continuer avec Google. Aucun fichier à télécharger pour utiliser le site."],
               ["Dites une première phrase", "L’application s’ouvre sur Je veux te dire, en mode Tel quel. Écrivez une phrase, touchez Générer, puis Lire ou Plein écran."],
-              ["Personnalisez votre compte", "Dans Paramètres, ajoutez votre profil et choisissez Claude, ChatGPT, Mistral, Gemini (Google) ou DeepSeek. Pour la voix, commencez avec Pocket TTS, sans clé. Le même compte Google retrouve vos réglages, documents et favoris sur vos autres appareils ; une voix créée sur l’appareil reste sur cet appareil."],
+              ["Personnalisez votre compte", "Dans Paramètres, ajoutez votre profil et choisissez Claude, ChatGPT, Mistral, Gemini (Google), DeepSeek ou Grok. Pour la voix, commencez avec Pocket TTS, sans clé. Le même compte Google retrouve vos réglages, documents et favoris sur vos autres appareils ; une voix créée sur l’appareil reste sur cet appareil."],
             ].map(([title, text], index) => (
               <li key={title} className="rounded-[18px] bg-paper p-5 text-ink">
                 <NumberBadge number={index + 1} />
@@ -381,7 +381,7 @@ function GuidePage() {
             <div>
               <h2 id="guide-04-title" className="font-display text-[29px] leading-tight sm:text-[38px]">Connectez votre intelligence artificielle</h2>
               <p className="mt-3 max-w-[800px] text-[18px] leading-relaxed text-muted">
-                Pour utiliser Demandez-moi ou Améliorer, choisissez Claude, ChatGPT, Mistral, Gemini (Google) ou DeepSeek dans Paramètres → Mon IA et enregistrez votre propre clé API. Un seul service suffit ; Tel quel fonctionne sans clé IA. Chaque compte conserve ses réglages et paie sa propre utilisation selon les tarifs du service choisi.
+                Pour utiliser Demandez-moi ou Améliorer, choisissez Claude, ChatGPT, Mistral, Gemini (Google), DeepSeek ou Grok dans Paramètres → Mon IA et enregistrez votre propre clé API. Un seul service suffit ; Tel quel fonctionne sans clé IA. Chaque compte conserve ses réglages et paie sa propre utilisation selon les tarifs du service choisi.
               </p>
             </div>
           </div>

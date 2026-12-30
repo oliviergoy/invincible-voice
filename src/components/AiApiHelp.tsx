@@ -1,4 +1,4 @@
-export type AiProvider = "anthropic" | "openai" | "mistral" | "gemini" | "deepseek";
+export type AiProvider = "anthropic" | "openai" | "mistral" | "gemini" | "deepseek" | "grok";
 
 export const AI_PROVIDER_OPTIONS: Array<{ value: AiProvider; label: string }> = [
   { value: "anthropic", label: "Claude (Anthropic)" },
@@ -6,6 +6,7 @@ export const AI_PROVIDER_OPTIONS: Array<{ value: AiProvider; label: string }> = 
   { value: "mistral", label: "Le Chat (Mistral)" },
   { value: "gemini", label: "Gemini (Google)" },
   { value: "deepseek", label: "DeepSeek" },
+  { value: "grok", label: "Grok (xAI)" },
 ];
 
 export function isAiProvider(value: string): value is AiProvider {
@@ -43,12 +44,18 @@ const PROVIDERS: Record<AiProvider, { name: string; url: string; site: string; b
     site: "platform.deepseek.com",
     billing: "Dans la console DeepSeek, consultez Balance (solde), Pricing (tarifs) et votre consommation. Ajoutez du crédit API si nécessaire. L’utilisation de DeepSeek sur le web ou dans son application ne remplace pas le crédit API.",
   },
+  grok: {
+    name: "Grok (xAI)",
+    url: "https://console.x.ai/",
+    site: "console.x.ai",
+    billing: "Dans Billing (facturation), ajoutez du crédit API et vérifiez votre solde et vos limites. L’utilisation de Grok sur le web ou dans son application ne remplace pas le crédit API.",
+  },
 };
 
 export function AiApiOverview() {
   return (
     <div className="space-y-4 text-[17px] leading-relaxed">
-      <p><strong>À quoi sert l’API ?</strong> C’est le lien qui permet à Invincible Voice de demander à Claude, ChatGPT, Mistral, Gemini ou DeepSeek de rédiger un texte pour vous, sans ouvrir leur application. Un seul de ces services suffit.</p>
+      <p><strong>À quoi sert l’API ?</strong> C’est le lien qui permet à Invincible Voice de demander à Claude, ChatGPT, Mistral, Gemini, DeepSeek ou Grok de rédiger un texte pour vous, sans ouvrir leur application. Un seul de ces services suffit.</p>
       <ul className="list-disc space-y-2 pl-5">
         <li><strong>« Demandez-moi » et « Améliorer » utilisent votre IA.</strong> Votre question ou vos mots, ainsi que la présentation et les documents utiles à la réponse, sont transmis au service choisi.</li>
         <li><strong>« Tel quel » n’utilise pas l’IA.</strong> Il conserve vos mots. Le bouton « Lire » utilise Pocket TTS sur l’appareil, sans clé, ou votre voix Kyutai (Gradium) ou ElevenLabs si vous l’avez configurée avec sa propre clé.</li>
@@ -70,7 +77,7 @@ export function AiProviderSetup({ provider }: { provider: AiProvider }) {
         <li>Dans API Keys (clés API), créez une nouvelle clé et copiez-la immédiatement. Elle peut ne plus être visible ensuite.</li>
         <li>Dans Invincible Voice, choisissez <strong>{info.name}</strong> dans « Service », collez cette clé dans « Ma clé », puis touchez <strong>« Enregistrer » en bas de la page</strong>.</li>
       </ol>
-      <p className="text-muted">Si vous changez de service, collez aussi une nouvelle clé créée chez ce fournisseur : une clé d’un service ne fonctionne pas avec les quatre autres.</p>
+      <p className="text-muted">Si vous changez de service, collez aussi une nouvelle clé créée chez ce fournisseur : une clé d’un service ne fonctionne pas avec les cinq autres.</p>
     </div>
   );
 }
@@ -99,6 +106,7 @@ export function AiApiGuide() {
       <AiProviderSetup provider="anthropic" />
       <AiProviderSetup provider="gemini" />
       <AiProviderSetup provider="deepseek" />
+      <AiProviderSetup provider="grok" />
       <AiApiTroubleshooting />
     </div>
   );
