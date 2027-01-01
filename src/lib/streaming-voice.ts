@@ -1,6 +1,7 @@
 import { authFetch } from "@/lib/auth-fetch";
 import type { Lang } from "@/lib/languages";
 import { POCKET_LANGUAGE_BY_CODE, POCKET_SAMPLE_RATE } from "@/lib/pocket-tts/models";
+import { spokenNumbers } from "@/lib/spoken-numbers";
 
 /** PCM chunks can split a 16-bit sample across network packets. */
 export class PcmDecoder {
@@ -85,7 +86,8 @@ async function remoteSource(text: string, signal: AbortSignal): Promise<PcmSourc
   };
 }
 
-async function localSource(text: string, lang: Lang, signal: AbortSignal): Promise<PcmSource> {
+async function localSource(written: string, lang: Lang, signal: AbortSignal): Promise<PcmSource> {
+  const text = spokenNumbers(written, lang);
   // Loaded on first use only: the module brings the worker and the model with it.
   const { speakLocally } = await import("@/lib/pocket-tts/client");
   const speech = await speakLocally(POCKET_LANGUAGE_BY_CODE[lang], text, signal);
